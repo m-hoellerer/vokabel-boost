@@ -3,43 +3,39 @@
 **App-Adresse:** https://m-hoellerer.github.io/vokabel-boost/
 **Code:** https://github.com/m-hoellerer/vokabel-boost
 
-Am iPad: Adresse in **Safari** öffnen → **Teilen-Symbol** → **„Zum Home-Bildschirm"**.
-Änderungen am PC: im Ordner `git add -A`, `git commit -m "..."`, `git push` – nach ca. 1 Minute ist die neue Version online.
-
-## Was gehört zur App?
-Diese Dateien gehören zusammen und müssen **gemeinsam** hochgeladen werden:
-
-```
-index.html            ← die App (React-Komponente <App/> steckt hier drin)
-sw.js                 ← Offline-Speicher (App läuft nach dem 1. Start auch ohne WLAN)
-manifest.webmanifest  ← App-Name & Icon für den Home-Bildschirm
-icon-180.png, icon-512.png
-vendor/               ← React + Babel (lokal, kein externer Server nötig)
-```
-`Vokabel.xlsx` und diese Anleitung werden nicht gebraucht.
-
-## Auf das Schul-iPad bringen (ca. 10 Minuten)
-
-Damit das iPad die App öffnen kann, braucht sie eine Internet-Adresse. Am einfachsten mit **Netlify** (kostenlos):
-
-1. Am PC auf **https://app.netlify.com** ein kostenloses Konto anlegen.
-2. Im Menü **„Add new site → Deploy manually"** wählen.
-3. Den ganzen Ordner **Vokabel** (ohne Excel-Datei) in das Feld ziehen.
-4. Netlify zeigt eine Adresse wie `https://irgendein-name.netlify.app`. Unter *Site configuration → Change site name* kann man sie z. B. in `philipp-vokabeln` ändern.
-5. Am iPad diese Adresse in **Safari** öffnen.
-6. **Teilen-Symbol** (Quadrat mit Pfeil) → **„Zum Home-Bildschirm"** → Hinzufügen.
-
-Danach startet die App wie eine normale App per Icon, im Vollbild und auch offline.
+## Auf das iPad bringen
+Adresse in **Safari** öffnen → **Teilen-Symbol** (Quadrat mit Pfeil) → **„Zum Home-Bildschirm"** → Hinzufügen.
+Danach startet die App per Icon, im Vollbild und auch offline.
 
 > **Hinweis Schul-iPad:** Manche Schul-iPads sind von der Schule verwaltet. Falls Safari die Seite blockiert oder „Zum Home-Bildschirm" fehlt, kurz bei der IT-Betreuung bzw. der Klassenlehrkraft nachfragen.
 
-**Alternative:** GitHub Pages (kostenlos, Ordner in ein Repository hochladen, unter *Settings → Pages* aktivieren).
+## Vokabeln aus der Excel-Datei aktualisieren
+`Vokabel.xlsx`: Spalte A = Englisch, Spalte B = Deutsch. **Leerzeilen trennen die Vokabel-Sets.**
+Optional: Eine Zeile mit `# Unit 4` in Spalte A gibt dem darunterliegenden Set einen Namen.
 
-## Updates
-Wenn `index.html` geändert wird: Ordner bei Netlify einfach erneut hochladen (*Deploys → Drag and drop*). Das iPad holt sich die neue Version beim nächsten Öffnen mit WLAN. Vokabel-Sets und Fortschritt bleiben erhalten.
+Nach dem Ändern der Excel-Datei im Ordner `Vokabel` in PowerShell:
+```
+powershell -ExecutionPolicy Bypass -File tools\excel-import.ps1
+git add -A
+git commit -m "Vokabeln aktualisiert"
+git push
+```
+Nach ca. 1 Minute ist die neue Version online. Das iPad übernimmt die neuen Vokabeln beim nächsten Öffnen mit WLAN – XP, Serien, Fortschritt und eigene Sets bleiben erhalten. Sets, die am iPad gelöscht wurden, kommen nicht wieder.
 
-## Neue Vokabeln (Unit 2, Unit 3 …)
-Am iPad in der App: **Zahnrad ⚙️ → „+ Neues Set einfügen"**.
+## Was gehört zur App?
+```
+index.html            ← die App (React-Komponente <App/>)
+vokabeln.js           ← Vokabeln, automatisch erzeugt aus Vokabel.xlsx
+sw.js                 ← Offline-Speicher
+manifest.webmanifest  ← App-Name & Icon für den Home-Bildschirm
+icon-180.png, icon-512.png
+vendor/               ← React + Babel (lokal, kein externer Server nötig)
+tools/excel-import.ps1 ← wandelt Vokabel.xlsx in vokabeln.js um
+```
+`Vokabel.xlsx` selbst wird nicht auf GitHub hochgeladen.
+
+## Zusätzliche Vokabeln direkt am iPad
+In der App: **Zahnrad ⚙️ → „+ Neues Set einfügen"**.
 - Eine Vokabel pro Zeile: `school bag - Schultasche`
 - Mehrere Bedeutungen mit `/` oder `;` trennen: `happy - glücklich / fröhlich` (jede gilt als richtig)
 - Optionale Teile in Klammern: `to be (good) at - gut sein in`

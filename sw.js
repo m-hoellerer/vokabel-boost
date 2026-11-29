@@ -1,8 +1,9 @@
 // Offline-Cache für Vokabel-Boost: nach dem ersten Laden funktioniert die App auch ohne Internet.
-const CACHE = 'vokabel-boost-v1';
+const CACHE = 'vokabel-boost-v2';
 const CORE = [
   './',
   './index.html',
+  './vokabeln.js',
   './manifest.webmanifest',
   './icon-180.png',
   './icon-512.png',
@@ -22,11 +23,11 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   const url = new URL(e.request.url);
-  const isPage = e.request.mode === 'navigate' || url.pathname.endsWith('index.html');
+  const isPage = e.request.mode === 'navigate' || url.pathname.endsWith('index.html') || url.pathname.endsWith('vokabeln.js');
   if (isPage) {
-    // Seite: zuerst Netz (damit Updates ankommen), sonst Cache
-    e.respondWith(fetch(e.request).then(r => { const c = r.clone(); caches.open(CACHE).then(ca => ca.put(e.request, c)); return r; })
-      .catch(() => caches.match(e.request).then(r => r || caches.match('./index.html'))));
+    // Seite und Vokabeln: zuerst Netz (damit Updates ankommen), ohne Netz aus dem Cache
+    e.respondWith(fetch(e.request, { cache: 'no-cache' }).then(r => { if (r.ok) { const c = r.clone(); caches.open(CACHE).then(ca => ca.put(e.request, c)); } return r; })
+      .catch(() => caches.match(e.request, { ignoreSearch: true }).then(r => r || caches.match('./index.html'))));
     return;
   }
   // Rest (Bibliotheken, Schrift, Icons): zuerst Cache

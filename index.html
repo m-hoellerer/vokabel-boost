@@ -219,6 +219,7 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--green)}
 <script src="vendor/react.production.min.js"></script>
 <script src="vendor/react-dom.production.min.js"></script>
 <script src="vendor/babel.min.js"></script>
+<script src="vokabeln.js"></script>
 <script>
   if (!window.React || !window.Babel) {
     document.getElementById('root').innerHTML = '<div class="loading">Die App konnte nicht geladen werden.<br>Bitte prüfen, ob der Ordner „vendor" mit hochgeladen wurde, und neu laden.</div>';
@@ -232,28 +233,36 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--green)}
 const { useState, useEffect, useRef, useMemo } = React;
 
 /* ============================================================
-   Start-Vokabeln (aus Vokabel.xlsx)
+   Start-Vokabeln: kommen aus vokabeln.js (erzeugt aus Vokabel.xlsx
+   mit tools/excel-import.ps1)
    ============================================================ */
-const DEFAULT_UNITS = [{
-  id: 'unit-1',
-  name: 'Unit 1',
-  words: [
-    ['where', 'wo; wohin'],
-    ['everyone', 'jeder / jede / jedes'],
-    ['happy', 'glücklich / fröhlich / zufrieden'],
-    ['other', 'anderer / andere / anderes'],
-    ['own', 'eigener / eigene / eigenes'],
-    ['letter', 'Buchstaben'],
-    ['map', 'Karte'],
-    ['new', 'neu'],
-    ['very', 'sehr'],
-    ['favourite', 'lieblings'],
-    ['quickly', 'schnell'],
-    ['water bottle', 'Wasserflasche'],
-    ['many', 'viele'],
-    ['lesson', 'Unterrichts-Stunde'],
-  ].map(([en, de]) => ({ en, de })),
-}];
+const DEFAULT_UNITS = (window.VOKABEL_SETS || []).map(u => ({ id: u.id, name: u.name, words: (u.words || []).map(w => ({ en: w.en, de: w.de })) }));
+const DEFAULTS_VERSION = window.VOKABEL_VERSION || '0';
+const DEFAULT_IDS = DEFAULT_UNITS.map(u => u.id);
+
+// Neue Excel-Version auf gespeicherte Daten anwenden:
+// Excel-Sets werden aktualisiert/ergänzt, eigene Sets (im Eltern-Menü angelegt) bleiben unverändert.
+function syncDefaults(d) {
+  if (d.defaultsVersion === DEFAULTS_VERSION || !DEFAULT_UNITS.length) return d;
+  const deleted = d.deletedDefaults || [];
+  const known = new Set(d.knownDefaults || ['unit-1']);
+  const byId = new Map(DEFAULT_UNITS.map(u => [u.id, u]));
+  const units = [];
+  d.units.forEach(u => {
+    if (byId.has(u.id)) units.push({ ...u, words: byId.get(u.id).words });
+    else if (!known.has(u.id)) units.push(u); // eigenes Set
+  });
+  DEFAULT_UNITS.forEach((u, i) => {
+    if (units.some(x => x.id === u.id) || deleted.includes(u.id)) return;
+    // an der Excel-Position einfügen (nach dem vorherigen Excel-Set)
+    const prev = DEFAULT_IDS.slice(0, i).reverse().find(id => units.some(x => x.id === id));
+    const at = prev ? units.findIndex(x => x.id === prev) + 1 : 0;
+    units.splice(at, 0, u);
+  });
+  const ids = new Set(units.map(u => u.id));
+  return { ...d, units, defaultsVersion: DEFAULTS_VERSION, knownDefaults: DEFAULT_IDS,
+    prefs: { ...d.prefs, selected: (d.prefs.selected || []).filter(id => ids.has(id)) } };
+}
 
 const STORAGE_KEY = 'vokabel-boost-v1';
 const XP_PER_LEVEL = 100;
@@ -263,7 +272,7 @@ const XP_PER_LEVEL = 100;
    ============================================================ */
 function defaultData() {
   return {
-    units: DEFAULT_UNITS,
+    units: DEFAULT_UNITS, defaultsVersion: DEFAULTS_VERSION, knownDefaults: DEFAULT_IDS, deletedDefaults: [],
     xp: 0, bestStreak: 0, dayStreak: 0, lastDay: null, todayXp: 0, todayDate: null,
     stats: {},
     settings: { rate: 0.85, voiceURI: '', sounds: true, dailyGoal: 50 },
@@ -276,7 +285,8 @@ function loadData() {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const d = JSON.parse(raw);
-      return { ...def, ...d, settings: { ...def.settings, ...(d.settings || {}) }, prefs: { ...def.prefs, ...(d.prefs || {}) } };
+      return syncDefaults({ ...def, ...d, defaultsVersion: d.defaultsVersion, knownDefaults: d.knownDefaults, deletedDefaults: d.deletedDefaults || [],
+        settings: { ...def.settings, ...(d.settings || {}) }, prefs: { ...def.prefs, ...(d.prefs || {}) } });
     }
   } catch (e) {}
   return def;
@@ -982,7 +992,8 @@ function ParentMenu({ data, setData, onClose, notify }) {
   }
   function delUnit(u) {
     if (!confirm(`„${u.name}" wirklich löschen?`)) return;
-    setData(d => ({ ...d, units: d.units.filter(x => x.id !== u.id), prefs: { ...d.prefs, selected: d.prefs.selected.filter(x => x !== u.id) } }));
+    setData(d => ({ ...d, units: d.units.filter(x => x.id !== u.id), prefs: { ...d.prefs, selected: d.prefs.selected.filter(x => x !== u.id) },
+      deletedDefaults: DEFAULT_IDS.includes(u.id) ? [...(d.deletedDefaults || []), u.id] : (d.deletedDefaults || []) }));
   }
   function moveUnit(i, dir) {
     setData(d => { const us = d.units.slice(); const j = i + dir; if (j < 0 || j >= us.length) return d; [us[i], us[j]] = [us[j], us[i]]; return { ...d, units: us }; });
@@ -1003,7 +1014,8 @@ function ParentMenu({ data, setData, onClose, notify }) {
         if (!Array.isArray(d.units)) throw new Error('bad');
         if (!confirm('Backup laden? Die aktuellen Daten werden ersetzt.')) return;
         const def = defaultData();
-        setData({ ...def, ...d, settings: { ...def.settings, ...(d.settings || {}) }, prefs: { ...def.prefs, ...(d.prefs || {}) } });
+        setData(syncDefaults({ ...def, ...d, defaultsVersion: d.defaultsVersion, knownDefaults: d.knownDefaults, deletedDefaults: d.deletedDefaults || [],
+          settings: { ...def.settings, ...(d.settings || {}) }, prefs: { ...def.prefs, ...(d.prefs || {}) } }));
         notify('Backup geladen ✔');
       } catch (e) { alert('Diese Datei ist kein gültiges Vokabel-Boost-Backup.'); }
     };
@@ -1022,6 +1034,9 @@ function ParentMenu({ data, setData, onClose, notify }) {
           <div className="card">
             <h3>{edit.id ? 'Vokabel-Set bearbeiten' : 'Neues Vokabel-Set'}</h3>
             <input className="field" value={edit.name} onChange={e => setEdit({ ...edit, name: e.target.value })} placeholder="Name, z. B. Unit 3" />
+            {edit.id && DEFAULT_IDS.includes(edit.id) && (
+              <div className="warn">Dieses Set kommt aus der Excel-Datei. Änderungen hier werden beim nächsten App-Update aus der Excel-Datei überschrieben – dauerhafte Korrekturen besser direkt in der Excel-Datei machen.</div>
+            )}
             <p className="help" style={{ marginTop: 12 }}>
               Eine Vokabel pro Zeile im Format <b>Englisch - Deutsch</b>, z. B. <code>water bottle - Wasserflasche</code>.<br />
               Mehrere Bedeutungen mit <b>/</b> oder <b>;</b> trennen (<code>happy - glücklich / fröhlich</code>) – jede davon gilt als richtig.<br />
