@@ -1,0 +1,1110 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Vokabel-Boost">
+<meta name="theme-color" content="#0b0f1e">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Vokabel-Boost</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b0f1e; --bg2:#10152a; --surface:#161c33; --surface2:#1f2745; --border:#2b3459;
+  --text:#eef1ff; --muted:#8f98c2; --faint:#5d668f;
+  --green:#58cc02; --green-d:#3f9a00; --green-bg:#1b3312;
+  --blue:#1cb0f6; --blue-d:#1287c0;
+  --purple:#a463f2; --purple-d:#7b45c4;
+  --orange:#ff9600; --orange-d:#cc7600;
+  --red:#ff4b4b; --red-d:#c73232; --red-bg:#3a1619;
+  --yellow:#ffc800;
+  --radius:18px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text)}
+body{font-family:Nunito,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-weight:700;min-height:100vh;
+  background:radial-gradient(1200px 600px at 80% -10%,#2a1d5c55,transparent 60%),radial-gradient(900px 500px at -10% 10%,#0f4a6b44,transparent 60%),var(--bg);
+  background-attachment:fixed;-webkit-font-smoothing:antialiased}
+button{font-family:inherit;font-weight:800;touch-action:manipulation;cursor:pointer;color:inherit}
+input,textarea,select{font-family:inherit}
+.wrap{max-width:720px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom))}
+.loading{display:flex;align-items:center;justify-content:center;min-height:80vh;color:var(--muted);font-size:18px;text-align:center;padding:16px}
+
+/* header */
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.logo{display:flex;align-items:center;gap:10px;font-size:24px;font-weight:900;letter-spacing:-.3px}
+.logo-badge{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,var(--green),#1cb0f6);display:grid;place-items:center;font-size:22px;box-shadow:0 4px 0 #2b6b0a}
+.logo small{display:block;font-size:12px;color:var(--muted);font-weight:700;letter-spacing:.2px}
+.icon-btn{width:46px;height:46px;border-radius:14px;border:2px solid var(--border);background:var(--surface);display:grid;place-items:center;box-shadow:0 3px 0 var(--border)}
+.icon-btn:active{transform:translateY(3px);box-shadow:none}
+.icon-btn svg{width:24px;height:24px}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.stat{background:var(--surface);border:2px solid var(--border);border-radius:16px;padding:10px 8px;text-align:center}
+.stat b{display:block;font-size:22px;font-weight:900}
+.stat span{font-size:12px;color:var(--muted)}
+.stat.fire b{color:var(--orange)} .stat.xp b{color:var(--yellow)} .stat.best b{color:var(--blue)} .stat.lvl b{color:var(--purple)}
+
+.card{background:var(--surface);border:2px solid var(--border);border-radius:var(--radius);padding:16px}
+.goal{display:flex;align-items:center;gap:14px;margin-bottom:22px}
+.goal .ring{font-size:30px}
+.goal .info{flex:1}
+.goal .row{display:flex;justify-content:space-between;font-size:14px;margin-bottom:6px}
+.goal .row span{color:var(--muted)}
+.bar{height:14px;border-radius:99px;background:var(--surface2);overflow:hidden;position:relative}
+.bar>i{position:absolute;inset:0 auto 0 0;border-radius:99px;background:linear-gradient(90deg,var(--green),#89e219);transition:width .45s cubic-bezier(.2,.9,.3,1.2)}
+.bar>i::after{content:"";position:absolute;left:8px;right:8px;top:3px;height:4px;border-radius:9px;background:#ffffff44}
+.bar.thin{height:8px}.bar.thin>i::after{display:none}
+.bar.gold>i{background:linear-gradient(90deg,var(--yellow),var(--orange))}
+
+h2.sec{font-size:15px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin:22px 4px 10px;font-weight:900}
+.units{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.unit{text-align:left;background:var(--surface);border:2px solid var(--border);border-radius:16px;padding:14px;box-shadow:0 4px 0 var(--border);position:relative}
+.unit:active{transform:translateY(2px);box-shadow:0 2px 0 var(--border)}
+.unit.on{border-color:var(--blue);background:#12304a;box-shadow:0 4px 0 var(--blue-d)}
+.unit .nm{font-size:18px;font-weight:900;padding-right:28px}
+.unit .meta{font-size:13px;color:var(--muted);margin:4px 0 10px}
+.unit .chk{position:absolute;top:12px;right:12px;width:24px;height:24px;border-radius:8px;border:2px solid var(--border);display:grid;place-items:center;font-size:14px}
+.unit.on .chk{background:var(--blue);border-color:var(--blue);color:#06263a}
+.unit .look{margin-top:10px;font-size:13px;color:var(--blue);background:none;border:0;padding:0}
+
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mode{text-align:left;border-radius:18px;padding:16px;border:2px solid var(--border);background:var(--surface);box-shadow:0 4px 0 var(--border)}
+.mode .em{font-size:30px}
+.mode .t{font-size:18px;font-weight:900;margin:6px 0 2px}
+.mode .d{font-size:13px;color:var(--muted);font-weight:700}
+.mode.on.mc{border-color:var(--purple);background:#2a1c4a;box-shadow:0 4px 0 var(--purple-d)}
+.mode.on.spell{border-color:var(--orange);background:#3a2610;box-shadow:0 4px 0 var(--orange-d)}
+.mode:active{transform:translateY(2px)}
+
+.seg{display:flex;background:var(--surface);border:2px solid var(--border);border-radius:16px;padding:4px;gap:4px}
+.seg button{flex:1;border:0;background:transparent;border-radius:12px;padding:11px 6px;font-size:14px;color:var(--muted)}
+.seg button.on{background:var(--surface2);color:var(--text);box-shadow:inset 0 0 0 2px var(--blue)}
+
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:16px;padding:16px 18px;font-size:18px;text-transform:uppercase;letter-spacing:.6px;background:var(--green);color:#0d2600;box-shadow:0 5px 0 var(--green-d)}
+.btn:active{transform:translateY(5px);box-shadow:none}
+.btn:disabled{background:var(--surface2);color:var(--faint);box-shadow:0 5px 0 #141a30;cursor:not-allowed;transform:none}
+.btn.blue{background:var(--blue);color:#032233;box-shadow:0 5px 0 var(--blue-d)}
+.btn.red{background:var(--red);color:#2a0000;box-shadow:0 5px 0 var(--red-d)}
+.btn.ghost{background:var(--surface);color:var(--text);border:2px solid var(--border);box-shadow:0 5px 0 var(--border)}
+.btn.small{font-size:14px;padding:11px 14px;border-radius:13px}
+.btn.yellow{background:var(--yellow);color:#3a2b00;box-shadow:0 5px 0 #c99d00}
+.start{margin-top:26px}
+.mt{margin-top:12px}
+
+/* lesson */
+.lbar{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.lbar .bar{flex:1;height:16px}
+.close{width:40px;height:40px;border:0;background:transparent;color:var(--muted);display:grid;place-items:center;flex:none}
+.close svg{width:26px;height:26px}
+.streak{display:flex;align-items:center;gap:4px;font-weight:900;font-size:18px;color:var(--orange);min-width:52px;justify-content:flex-end}
+.streak.cold{color:var(--faint)}
+.streak.pop{animation:pop .4s}
+@keyframes pop{40%{transform:scale(1.4)}}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:6px 12px;border-radius:99px;background:#3a2610;color:var(--orange);border:2px solid #5e3c12;margin-bottom:12px}
+.qcard{padding:22px 18px 20px;text-align:center;margin-bottom:16px;position:relative}
+.qlabel{font-size:15px;color:var(--muted);margin-bottom:12px}
+.prompt{font-size:clamp(28px,7vw,42px);font-weight:900;line-height:1.15;word-break:break-word;margin:4px 0 14px}
+.flag{font-size:13px;color:var(--muted);display:inline-flex;gap:6px;align-items:center;background:var(--bg2);padding:4px 10px;border-radius:99px;border:1px solid var(--border)}
+.listen{display:inline-flex;align-items:center;gap:8px;border:2px solid var(--blue);background:#0f2c42;color:var(--blue);border-radius:14px;padding:10px 16px;font-size:15px;box-shadow:0 4px 0 var(--blue-d);margin-top:4px}
+.listen:active{transform:translateY(4px);box-shadow:none}
+.listen svg{width:20px;height:20px}
+.listen .cost{font-size:12px;color:var(--muted);font-weight:700}
+
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.opt{position:relative;min-height:74px;border-radius:16px;border:2px solid var(--border);background:var(--surface);box-shadow:0 4px 0 var(--border);font-size:19px;padding:14px 14px 14px 44px;text-align:left;line-height:1.2}
+.opt .n{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:22px;height:22px;border-radius:7px;border:2px solid var(--border);font-size:12px;display:grid;place-items:center;color:var(--muted)}
+.opt:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--border)}
+.opt:disabled{cursor:default}
+.opt.right{border-color:var(--green);background:var(--green-bg);box-shadow:0 4px 0 var(--green-d);color:#b8f28c}
+.opt.wrong{border-color:var(--red);background:var(--red-bg);box-shadow:0 4px 0 var(--red-d);color:#ffb3b3;animation:shake .35s}
+.opt.dim{opacity:.45}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+
+.answer{width:100%;font-size:24px;font-weight:800;padding:16px 18px;border-radius:16px;border:2px solid var(--border);background:var(--bg2);color:var(--text);outline:none;text-align:center;letter-spacing:.5px}
+.answer:focus{border-color:var(--blue);box-shadow:0 0 0 4px #1cb0f633}
+.answer.ok{border-color:var(--green);color:#b8f28c}
+.answer.bad{border-color:var(--red);color:#ffb3b3;animation:shake .35s}
+.answer::placeholder{color:var(--faint);font-weight:700}
+.row2{display:grid;grid-template-columns:auto 1fr;gap:10px;margin-top:12px}
+.hintbtn{border:2px solid #5e4a10;background:#2e2610;color:var(--yellow);border-radius:16px;padding:0 18px;font-size:16px;box-shadow:0 5px 0 #5e4a10;display:flex;align-items:center;gap:6px}
+.hintbtn:active:not(:disabled){transform:translateY(5px);box-shadow:none}
+.hintbtn:disabled{opacity:.4}
+.hintnote{text-align:center;font-size:13px;color:var(--muted);margin-top:10px;min-height:18px}
+
+.fb{margin-top:16px;border-radius:18px;padding:16px;border:2px solid;animation:slide .25s ease-out}
+@keyframes slide{from{transform:translateY(12px);opacity:0}}
+.fb.ok{background:var(--green-bg);border-color:#2f5d17}
+.fb.bad{background:var(--red-bg);border-color:#6b2328}
+.fb.help{background:#2e2610;border-color:#5e4a10}
+.fb .head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.fb .title{font-size:22px;font-weight:900}
+.fb.ok .title{color:var(--green)} .fb.bad .title{color:var(--red)} .fb.help .title{color:var(--yellow)}
+.fb .xp{font-weight:900;color:var(--yellow);font-size:18px;animation:pop .5s}
+.fb .line{font-size:16px;margin:6px 0;color:#d9ddf5}
+.fb .line small{color:var(--muted);font-weight:700}
+.fb .sol{font-size:24px;font-weight:900;letter-spacing:1px;word-break:break-word}
+.fb .sol .m{color:var(--orange);text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:4px}
+.fb .given{text-decoration:line-through;color:#ff9b9b}
+.fb .actions{display:flex;gap:10px;margin-top:12px}
+.fb .actions .listen{margin:0;flex:none}
+
+/* break + end */
+.center{text-align:center;padding-top:8vh}
+.big-em{font-size:72px;line-height:1;margin-bottom:10px;animation:float 2.4s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-8px)}}
+.center h1{font-size:30px;margin:8px 0;font-weight:900}
+.center p{color:var(--muted);font-size:17px;margin:0 auto 22px;max-width:420px}
+.endstats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}
+.es{border-radius:16px;border:2px solid;padding:12px 6px}
+.es b{display:block;font-size:24px;font-weight:900}
+.es span{font-size:12px;text-transform:uppercase;letter-spacing:.6px}
+.es.y{border-color:var(--yellow);color:var(--yellow)} .es.g{border-color:var(--green);color:var(--green)} .es.o{border-color:var(--orange);color:var(--orange)}
+.wlist{text-align:left;margin-top:8px}
+.wrow{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--border)}
+.wrow:last-child{border-bottom:0}
+.wrow .en{font-weight:900;flex:1;word-break:break-word}
+.wrow .de{color:var(--muted);flex:1;text-align:right;word-break:break-word}
+.mini{width:36px;height:36px;border-radius:11px;border:2px solid var(--border);background:var(--surface2);display:grid;place-items:center;flex:none;color:var(--blue)}
+.mini svg{width:18px;height:18px}
+.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:5}
+.confetti i{position:absolute;top:-20px;width:10px;height:16px;border-radius:3px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+
+/* modal */
+.modal{position:fixed;inset:0;background:#05070fcc;z-index:20;overflow:auto;-webkit-overflow-scrolling:touch;backdrop-filter:blur(4px)}
+.sheet{max-width:720px;margin:0 auto;min-height:100%;background:var(--bg);padding:calc(14px + env(safe-area-inset-top)) 16px calc(30px + env(safe-area-inset-bottom));border-left:1px solid var(--border);border-right:1px solid var(--border)}
+.sheet h1{font-size:24px;margin:0;font-weight:900}
+.sheet h3{font-size:17px;margin:0 0 10px;font-weight:900}
+.sheet .card{margin-bottom:14px}
+.help{font-size:14px;color:var(--muted);font-weight:700;line-height:1.45;margin:0 0 10px}
+.field{width:100%;font-size:16px;padding:12px 14px;border-radius:12px;border:2px solid var(--border);background:var(--bg2);color:var(--text);outline:none;font-weight:700}
+.field:focus{border-color:var(--blue)}
+textarea.field{min-height:200px;resize:vertical;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px;line-height:1.5}
+.urow{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--border)}
+.urow:last-child{border-bottom:0}
+.urow .nm{flex:1}
+.urow .nm small{display:block;color:var(--muted);font-weight:700}
+.tbtn{border:2px solid var(--border);background:var(--surface2);border-radius:11px;padding:8px 12px;font-size:14px}
+.tbtn.danger{color:var(--red);border-color:#6b2328}
+.preview{font-size:14px;margin-top:10px;color:var(--muted)}
+.preview .ok{color:var(--green)} .preview .err{color:var(--red)}
+.inline{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.inline>*{flex:1;min-width:140px}
+label.sw{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;font-size:15px}
+input[type=range]{width:100%;accent-color:var(--blue)}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--green)}
+.warn{background:#3a2610;border:2px solid #5e3c12;color:#ffd09a;border-radius:12px;padding:10px 12px;font-size:14px;margin-top:10px;line-height:1.4}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--surface2);border:2px solid var(--border);padding:12px 18px;border-radius:14px;z-index:30;font-size:15px;animation:slide .25s}
+
+@media (max-width:520px){
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .modes{grid-template-columns:1fr}
+  .opts{grid-template-columns:1fr}
+  .opt{min-height:60px}
+}
+</style>
+</head>
+<body>
+<div id="root"><div class="loading">Vokabel-Boost wird geladen …</div></div>
+
+<script src="vendor/react.production.min.js"></script>
+<script src="vendor/react-dom.production.min.js"></script>
+<script src="vendor/babel.min.js"></script>
+<script>
+  if (!window.React || !window.Babel) {
+    document.getElementById('root').innerHTML = '<div class="loading">Die App konnte nicht geladen werden.<br>Bitte prüfen, ob der Ordner „vendor" mit hochgeladen wurde, und neu laden.</div>';
+  }
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    navigator.serviceWorker.register('sw.js').catch(function(){});
+  }
+</script>
+
+<script type="text/babel" data-presets="react">
+const { useState, useEffect, useRef, useMemo } = React;
+
+/* ============================================================
+   Start-Vokabeln (aus Vokabel.xlsx)
+   ============================================================ */
+const DEFAULT_UNITS = [{
+  id: 'unit-1',
+  name: 'Unit 1',
+  words: [
+    ['where', 'wo; wohin'],
+    ['everyone', 'jeder / jede / jedes'],
+    ['happy', 'glücklich / fröhlich / zufrieden'],
+    ['other', 'anderer / andere / anderes'],
+    ['own', 'eigener / eigene / eigenes'],
+    ['letter', 'Buchstaben'],
+    ['map', 'Karte'],
+    ['new', 'neu'],
+    ['very', 'sehr'],
+    ['favourite', 'lieblings'],
+    ['quickly', 'schnell'],
+    ['water bottle', 'Wasserflasche'],
+    ['many', 'viele'],
+    ['lesson', 'Unterrichts-Stunde'],
+  ].map(([en, de]) => ({ en, de })),
+}];
+
+const STORAGE_KEY = 'vokabel-boost-v1';
+const XP_PER_LEVEL = 100;
+
+/* ============================================================
+   Speicher
+   ============================================================ */
+function defaultData() {
+  return {
+    units: DEFAULT_UNITS,
+    xp: 0, bestStreak: 0, dayStreak: 0, lastDay: null, todayXp: 0, todayDate: null,
+    stats: {},
+    settings: { rate: 0.85, voiceURI: '', sounds: true, dailyGoal: 50 },
+    prefs: { mode: 'mc', dir: 'de-en', size: 0, selected: ['unit-1'] },
+  };
+}
+function loadData() {
+  const def = defaultData();
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const d = JSON.parse(raw);
+      return { ...def, ...d, settings: { ...def.settings, ...(d.settings || {}) }, prefs: { ...def.prefs, ...(d.prefs || {}) } };
+    }
+  } catch (e) {}
+  return def;
+}
+function saveData(d) { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(d)); } catch (e) {} }
+
+function dayStr(offset = 0) {
+  const d = new Date(); d.setDate(d.getDate() + offset);
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+
+/* ============================================================
+   Hilfsfunktionen: Text, Vergleich, Tipps
+   ============================================================ */
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+function normBase(s) {
+  return String(s).toLowerCase().replace(/[’‘`´]/g, "'").replace(/\s+/g, ' ').trim().replace(/[.!?]+$/, '').trim();
+}
+function normDe(s) {
+  return normBase(s)
+    .replace(/^(der|die|das|ein|eine) /, '')
+    .replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss')
+    .replace(/[-‐–\s]/g, '');
+}
+const normFor = lang => (lang === 'de' ? normDe : normBase);
+
+// Einzelne Bedeutungen ("jeder / jede / jedes" -> ["jeder","jede","jedes"])
+function splitParts(answer, lang) {
+  const sep = lang === 'de' ? /\s*[\/;,]\s*/ : /\s*[\/;]\s*/;
+  const parts = String(answer).split(sep).map(s => s.trim()).filter(Boolean);
+  return parts.length ? parts : [String(answer)];
+}
+function acceptedAnswers(answer, lang) {
+  const out = new Set();
+  const add = v => { v = v.replace(/\s+/g, ' ').trim(); if (v) out.add(v); };
+  [answer, ...splitParts(answer, lang)].forEach(p => {
+    add(p);
+    if (/[()]/.test(p)) { add(p.replace(/\([^)]*\)/g, ' ')); add(p.replace(/[()]/g, '')); }
+  });
+  // "to" vor Verben ist optional: "to be (good) at" -> auch "be good at"
+  if (lang === 'en') [...out].forEach(v => { if (/^to\s+/i.test(v)) add(v.replace(/^to\s+/i, '')); });
+  return [...out];
+}
+function isCorrect(input, answer, lang) {
+  const n = normFor(lang);
+  const x = n(input);
+  if (!x) return false;
+  return acceptedAnswers(answer, lang).some(a => n(a) === x);
+}
+function lev(a, b) {
+  const m = a.length, n = b.length;
+  const dp = Array.from({ length: m + 1 }, (_, i) => [i, ...Array(n).fill(0)]);
+  for (let j = 1; j <= n; j++) dp[0][j] = j;
+  for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++)
+    dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return dp;
+}
+// Markiert in der richtigen Lösung die Buchstaben, die das Kind falsch hatte
+function diffMarks(given, target) {
+  const a = given.toLowerCase().trim(), b = target.toLowerCase();
+  const dp = lev(a, b);
+  const marks = Array(b.length).fill(false);
+  let i = a.length, j = b.length;
+  while (i > 0 || j > 0) {
+    if (i > 0 && j > 0 && a[i - 1] === b[j - 1] && dp[i][j] === dp[i - 1][j - 1]) { i--; j--; }
+    else if (i > 0 && j > 0 && dp[i][j] === dp[i - 1][j - 1] + 1) { marks[j - 1] = true; i--; j--; }
+    else if (j > 0 && dp[i][j] === dp[i][j - 1] + 1) { marks[j - 1] = true; j--; }
+    else i--;
+  }
+  return { marks, dist: dp[a.length][b.length] };
+}
+function closestPart(given, answer, lang) {
+  const parts = splitParts(answer, lang);
+  let best = parts[0], bd = Infinity;
+  parts.forEach(p => { const d = lev(given.toLowerCase().trim(), p.toLowerCase())[given.trim().length][p.length]; if (d < bd) { bd = d; best = p; } });
+  return best;
+}
+function commonPrefix(a, b) { let i = 0; while (i < a.length && i < b.length && a[i] === b[i]) i++; return i; }
+// Tipp: nächsten fehlenden Buchstaben aufdecken
+function nextHint(input, answer, lang) {
+  const inp = input.replace(/^\s+/, '').toLowerCase();
+  const parts = splitParts(answer, lang);
+  let best = parts[0], bl = -1;
+  parts.forEach(p => { const l = commonPrefix(inp, p.toLowerCase()); if (l > bl) { bl = l; best = p; } });
+  let len = Math.min(best.length, bl + 1);
+  while (len < best.length && best[len - 1] === ' ') len++; // Leerzeichen gleich mitgeben
+  return { value: best.slice(0, len), full: best };
+}
+
+/* ============================================================
+   Import: "Englisch - Deutsch" pro Zeile
+   ============================================================ */
+function parseWordList(text) {
+  const words = [], errors = [], seen = new Set();
+  String(text).split(/\r?\n/).forEach((raw, idx) => {
+    const line = raw.replace(/^\s*(\d+[.)]|[-•*])\s+/, '').trim();
+    if (!line) return;
+    let parts = null;
+    if (line.includes('\t')) {
+      const p = line.split('\t').map(s => s.trim()).filter(Boolean);
+      if (p.length >= 2) parts = [p[0], p.slice(1).join(' ')];
+    }
+    if (!parts) { const m = line.match(/^(.+?)\s+[-–—=]\s+(.+)$/); if (m) parts = [m[1], m[2]]; }
+    if (!parts) { const m = line.match(/^(.+?)\s*[–—=:]\s*(.+)$/); if (m) parts = [m[1], m[2]]; }
+    if (!parts) { const m = line.match(/^([^-]+)-([^-]+)$/); if (m) parts = [m[1], m[2]]; }
+    if (!parts || !parts[0].trim() || !parts[1].trim()) { errors.push({ line: idx + 1, text: raw.trim() }); return; }
+    const en = parts[0].trim(), de = parts[1].trim();
+    const k = en.toLowerCase();
+    if (seen.has(k)) return;
+    seen.add(k);
+    words.push({ en, de });
+  });
+  return { words, errors };
+}
+const wordsToText = words => words.map(w => `${w.en} - ${w.de}`).join('\n');
+
+/* ============================================================
+   Audio: Sprachausgabe (en-GB) + Effekt-Töne
+   ============================================================ */
+let VOICES = [];
+function refreshVoices() { try { VOICES = window.speechSynthesis ? speechSynthesis.getVoices() : []; } catch (e) { VOICES = []; } return VOICES; }
+if (window.speechSynthesis) { refreshVoices(); speechSynthesis.onvoiceschanged = refreshVoices; }
+const isGB = v => /^en[-_]GB/i.test(v.lang);
+function pickVoice(uri) {
+  const vs = VOICES.length ? VOICES : refreshVoices();
+  if (uri) { const v = vs.find(v => v.voiceURI === uri); if (v) return v; }
+  const gb = vs.filter(isGB);
+  const pref = ['Daniel', 'Kate', 'Serena', 'Arthur', 'Martha', 'Google UK English Female', 'Google UK English Male', 'Microsoft Libby', 'Microsoft Sonia', 'Microsoft Ryan', 'Microsoft Hazel'];
+  for (const p of pref) { const v = gb.find(v => v.name.includes(p)); if (v) return v; }
+  return gb[0] || vs.find(v => /^en/i.test(v.lang)) || null;
+}
+function speak(text, settings) {
+  try {
+    if (!window.speechSynthesis || !text) return;
+    if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(String(text).replace(/\s*\/\s*/g, ', '));
+    u.lang = 'en-GB';
+    const v = pickVoice(settings && settings.voiceURI);
+    if (v) u.voice = v;
+    u.rate = (settings && settings.rate) || 0.85;
+    speechSynthesis.speak(u);
+  } catch (e) {}
+}
+let ACTX = null;
+function blip(kind, settings) {
+  if (settings && settings.sounds === false) return;
+  try {
+    ACTX = ACTX || new (window.AudioContext || window.webkitAudioContext)();
+    if (ACTX.state === 'suspended') ACTX.resume();
+    const seq = kind === 'ok' ? [[587, 0], [880, .09]] : kind === 'win' ? [[523, 0], [659, .1], [784, .2], [1047, .3]] : [[200, 0], [150, .12]];
+    seq.forEach(([f, dt]) => {
+      const o = ACTX.createOscillator(), g = ACTX.createGain();
+      o.type = kind === 'bad' ? 'triangle' : 'sine';
+      o.frequency.value = f;
+      const t = ACTX.currentTime + dt;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.16, t + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
+      o.connect(g); g.connect(ACTX.destination);
+      o.start(t); o.stop(t + 0.2);
+    });
+  } catch (e) {}
+}
+
+/* ============================================================
+   Icons
+   ============================================================ */
+const IconGear = () => (<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>);
+const IconSpeaker = () => (<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>);
+const IconX = () => (<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>);
+
+/* ============================================================
+   App
+   ============================================================ */
+function App() {
+  const [data, setData] = useState(loadData);
+  const [screen, setScreen] = useState('home');
+  const [lesson, setLesson] = useState(null);
+  const [showParent, setShowParent] = useState(false);
+  const [wordView, setWordView] = useState(null);
+  const [toast, setToast] = useState('');
+
+  useEffect(() => { saveData(data); }, [data]);
+  useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(''), 2600); return () => clearTimeout(t); }, [toast]);
+
+  const allWords = useMemo(() => data.units.flatMap(u => u.words.map(w => ({ ...w, unitId: u.id, key: u.id + '|' + w.en }))), [data.units]);
+  const setPrefs = p => setData(d => ({ ...d, prefs: { ...d.prefs, ...p } }));
+
+  const today = dayStr();
+  const todayXp = data.todayDate === today ? data.todayXp : 0;
+  const liveDayStreak = (data.lastDay === today || data.lastDay === dayStr(-1)) ? data.dayStreak : 0;
+  const hardWords = allWords.filter(w => { const s = data.stats[w.key]; return s && s.w > 0 && (s.last === false || s.w >= s.c); });
+
+  function handleResult({ key, ok, xp, mode, streak }) {
+    setData(d => {
+      const t = dayStr();
+      let { dayStreak, lastDay, todayXp, todayDate } = d;
+      if (todayDate !== t) { todayXp = 0; todayDate = t; }
+      if (xp > 0 && lastDay !== t) { dayStreak = lastDay === dayStr(-1) ? dayStreak + 1 : 1; lastDay = t; }
+      const stats = { ...d.stats };
+      if (key) {
+        const s = { c: 0, w: 0, ...(stats[key] || {}) };
+        if (ok) s.c++; else s.w++;
+        s.last = ok;
+        if (mode === 'spell') s.spell = ok;
+        stats[key] = s;
+      }
+      return { ...d, xp: d.xp + xp, todayXp: todayXp + xp, todayDate, dayStreak, lastDay, bestStreak: Math.max(d.bestStreak, streak || 0), stats };
+    });
+  }
+
+  function startLesson(words, opts = {}) {
+    if (!words.length) return;
+    const { mode, dir, size } = { ...data.prefs, ...opts };
+    let pick = shuffle(words);
+    if (size && pick.length > size) pick = pick.slice(0, size);
+    setLesson({ id: Date.now(), words: pick, mode, dir });
+    setScreen('lesson');
+    window.scrollTo(0, 0);
+  }
+
+  const selectedUnits = data.units.filter(u => data.prefs.selected.includes(u.id));
+  const selectedWords = allWords.filter(w => data.prefs.selected.includes(w.unitId));
+
+  return (
+    <>
+      {screen === 'home' && (
+        <Home
+          data={data} todayXp={todayXp} dayStreak={liveDayStreak} allWords={allWords}
+          selectedWords={selectedWords} hardWords={hardWords} selectedUnits={selectedUnits}
+          setPrefs={setPrefs}
+          onStart={() => startLesson(selectedWords)}
+          onHard={() => startLesson(hardWords, { size: 0 })}
+          onParent={() => setShowParent(true)}
+          onViewWords={u => setWordView(u)}
+        />
+      )}
+      {screen === 'lesson' && lesson && (
+        <Lesson
+          key={lesson.id} words={lesson.words} mode={lesson.mode} dir={lesson.dir}
+          allWords={allWords} settings={data.settings} onResult={handleResult}
+          onExit={() => { setScreen('home'); setLesson(null); }}
+          onRestart={(words) => { setLesson({ ...lesson, id: Date.now(), words: shuffle(words || lesson.words) }); window.scrollTo(0, 0); }}
+        />
+      )}
+      {showParent && <ParentMenu data={data} setData={setData} onClose={() => setShowParent(false)} notify={setToast} />}
+      {wordView && <WordList unit={wordView} settings={data.settings} onClose={() => setWordView(null)} />}
+      {toast && <div className="toast">{toast}</div>}
+    </>
+  );
+}
+
+/* ============================================================
+   Startseite
+   ============================================================ */
+function Home({ data, todayXp, dayStreak, selectedWords, hardWords, setPrefs, onStart, onHard, onParent, onViewWords }) {
+  const { prefs, settings } = data;
+  const level = Math.floor(data.xp / XP_PER_LEVEL) + 1;
+  const goalPct = Math.min(100, Math.round(todayXp / settings.dailyGoal * 100));
+  const count = prefs.size && selectedWords.length > prefs.size ? prefs.size : selectedWords.length;
+
+  const toggleUnit = id => {
+    const sel = prefs.selected.includes(id) ? prefs.selected.filter(x => x !== id) : [...prefs.selected, id];
+    setPrefs({ selected: sel });
+  };
+
+  return (
+    <div className="wrap">
+      <div className="top">
+        <div className="logo">
+          <div className="logo-badge">🚀</div>
+          <div>Vokabel-Boost<small>English · 1. Klasse</small></div>
+        </div>
+        <button className="icon-btn" aria-label="Eltern- und Lern-Menü" title="Eltern/Lern-Menü" onClick={onParent}><IconGear /></button>
+      </div>
+
+      <div className="stats">
+        <div className="stat fire"><b>🔥 {dayStreak}</b><span>{dayStreak === 1 ? 'Tag' : 'Tage'} in Folge</span></div>
+        <div className="stat xp"><b>⚡ {data.xp}</b><span>XP gesamt</span></div>
+        <div className="stat best"><b>🏆 {data.bestStreak}</b><span>beste Serie</span></div>
+        <div className="stat lvl"><b>⭐ {level}</b><span>Level</span></div>
+      </div>
+
+      <div className="card goal">
+        <div className="ring">{goalPct >= 100 ? '🎯' : '🎯'}</div>
+        <div className="info">
+          <div className="row"><b>Tagesziel</b><span>{todayXp} / {settings.dailyGoal} XP{goalPct >= 100 ? ' · geschafft! 🎉' : ''}</span></div>
+          <div className="bar gold"><i style={{ width: goalPct + '%' }} /></div>
+        </div>
+      </div>
+
+      <h2 className="sec">1 · Welche Vokabeln?</h2>
+      <div className="units">
+        {data.units.map(u => {
+          const on = prefs.selected.includes(u.id);
+          const sure = u.words.filter(w => (data.stats[u.id + '|' + w.en] || {}).spell === true).length;
+          return (
+            <div key={u.id} role="button" tabIndex={0} className={'unit' + (on ? ' on' : '')} onClick={() => toggleUnit(u.id)}
+              onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleUnit(u.id); } }}>
+              <div className="chk">{on ? '✓' : ''}</div>
+              <div className="nm">{u.name}</div>
+              <div className="meta">{u.words.length} Vokabeln · {sure} sicher ✍️</div>
+              <div className="bar thin"><i style={{ width: (u.words.length ? sure / u.words.length * 100 : 0) + '%' }} /></div>
+              <button className="look" onClick={e => { e.stopPropagation(); onViewWords(u); }}>Wörter ansehen →</button>
+            </div>
+          );
+        })}
+      </div>
+
+      <h2 className="sec">2 · Wie willst du üben?</h2>
+      <div className="modes">
+        <button className={'mode mc' + (prefs.mode === 'mc' ? ' on' : '')} onClick={() => setPrefs({ mode: 'mc' })}>
+          <div className="em">🎯</div><div className="t">Aufwärmen</div><div className="d">Multiple Choice – wähle aus 4 Antworten</div>
+        </button>
+        <button className={'mode spell' + (prefs.mode === 'spell' ? ' on' : '')} onClick={() => setPrefs({ mode: 'spell' })}>
+          <div className="em">✍️</div><div className="t">Schularbeits-Training</div><div className="d">Selbst eintippen – jeder Buchstabe zählt</div>
+        </button>
+      </div>
+
+      <h2 className="sec">3 · Richtung</h2>
+      <div className="seg">
+        {[['de-en', '🇦🇹 → 🇬🇧'], ['en-de', '🇬🇧 → 🇦🇹'], ['mix', '🔀 Gemischt']].map(([v, l]) => (
+          <button key={v} className={prefs.dir === v ? 'on' : ''} onClick={() => setPrefs({ dir: v })}>
+            {l}<br /><small style={{ fontWeight: 700 }}>{v === 'de-en' ? 'Deutsch → Englisch' : v === 'en-de' ? 'Englisch → Deutsch' : 'beide Richtungen'}</small>
+          </button>
+        ))}
+      </div>
+
+      <h2 className="sec">Wie viele?</h2>
+      <div className="seg">
+        {[[10, '10'], [20, '20'], [0, 'Alle']].map(([v, l]) => (
+          <button key={v} className={prefs.size === v ? 'on' : ''} onClick={() => setPrefs({ size: v })}>{l}</button>
+        ))}
+      </div>
+
+      <button className="btn start" disabled={!count} onClick={onStart}>
+        {count ? `Los geht's · ${count} Vokabeln` : 'Wähle zuerst eine Unit'}
+      </button>
+      {hardWords.length > 0 && (
+        <button className="btn ghost mt" onClick={onHard}>💪 Schwierige Wörter üben ({hardWords.length})</button>
+      )}
+    </div>
+  );
+}
+
+/* ============================================================
+   Lektion
+   ============================================================ */
+const PRAISE = ['Richtig! 🎉', 'Super! ⭐', 'Klasse! 🚀', 'Stark! 💪', 'Genau! ✅', 'Perfekt! 🤩'];
+
+function makeQuestion(word, dirSetting, mode, pool) {
+  const dir = dirSetting === 'mix' ? (Math.random() < 0.5 ? 'de-en' : 'en-de') : dirSetting;
+  const prompt = dir === 'de-en' ? word.de : word.en;
+  const answer = dir === 'de-en' ? word.en : word.de;
+  const lang = dir === 'de-en' ? 'en' : 'de';
+  let options = null;
+  if (mode === 'mc') {
+    const field = lang === 'en' ? 'en' : 'de';
+    const seen = new Set([normFor(lang)(answer)]);
+    const distract = [];
+    shuffle(pool).forEach(w => {
+      const t = w[field], n = normFor(lang)(t);
+      if (distract.length < 3 && !seen.has(n)) { seen.add(n); distract.push(t); }
+    });
+    options = shuffle([answer, ...distract]);
+  }
+  return { word, dir, prompt, answer, lang, options, hints: 0, listened: false };
+}
+
+function Lesson({ words, mode, dir, allWords, settings, onResult, onExit, onRestart }) {
+  const total = words.length;
+  const pool = words.length >= 4 ? words : allWords;
+  const [g, setG] = useState(() => {
+    const [first, ...rest] = words;
+    return { queue: rest, wrong: [], done: {}, round: 1, phase: 'question', q: makeQuestion(first, dir, mode, pool), fb: null,
+      streak: 0, best: 0, xp: 0, first: {}, problems: {}, picked: null };
+  });
+  const [input, setInput] = useState('');
+  const [streakPop, setStreakPop] = useState(0);
+  const inputRef = useRef(null);
+  const fbRef = useRef(null);
+  const fbTime = useRef(0);
+
+  const doneCount = Object.keys(g.done).length;
+  const pct = Math.round(doneCount / total * 100);
+  const q = g.q;
+
+  useEffect(() => {
+    if (g.phase === 'question' && mode === 'spell' && inputRef.current) {
+      try { inputRef.current.focus({ preventScroll: true }); } catch (e) {}
+    }
+  }, [g.q, g.phase]);
+  useEffect(() => {
+    if (g.fb && fbRef.current) fbRef.current.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }, [g.fb]);
+
+  function submit(given) {
+    if (g.phase !== 'question' || !q) return;
+    if (mode === 'spell' && !given.trim()) return;
+    const ok = mode === 'mc' ? given === q.answer : isCorrect(given, q.answer, q.lang);
+    const key = q.word.key;
+    const target = mode === 'spell' ? closestPart(given, q.answer, q.lang) : q.answer;
+    const helped = ok && mode === 'spell' && q.hints > 0 && q.hints >= Math.ceil(target.replace(/\s/g, '').length / 2);
+    const clean = ok && !helped;
+
+    let xp = 0, bonus = 0;
+    if (ok) {
+      const base = mode === 'mc' ? 5 : 10;
+      xp = Math.max(1, base - 2 * q.hints - (q.listened ? 2 : 0));
+    }
+    const streak = clean ? g.streak + 1 : ok ? g.streak : 0;
+    if (clean && streak % 5 === 0) bonus = 5;
+    xp += bonus;
+
+    blip(ok ? 'ok' : 'bad', settings);
+    if (ok) speak(q.word.en, settings);
+    if (clean) setStreakPop(p => p + 1);
+    onResult({ key, ok: clean, xp, mode, streak });
+
+    const marks = !ok && mode === 'spell' ? diffMarks(given, target) : null;
+    const done = clean ? { ...g.done, [key]: true } : g.done;
+    const wrong = !clean && !g.wrong.some(w => w.key === key) ? [...g.wrong, q.word] : g.wrong;
+    const first = key in g.first ? g.first : { ...g.first, [key]: clean };
+    const problems = !clean ? { ...g.problems, [key]: q.word } : g.problems;
+    fbTime.current = Date.now();
+    setG({ ...g, phase: 'feedback', picked: given, done, wrong, first, problems, streak, best: Math.max(g.best, streak), xp: g.xp + xp,
+      fb: { ok, helped, given, target, marks, xp, bonus, praise: PRAISE[Math.floor(Math.random() * PRAISE.length)] } });
+  }
+
+  function next() {
+    if (g.phase !== 'feedback') return;
+    if (mode === 'spell' && inputRef.current) { try { inputRef.current.focus({ preventScroll: true }); } catch (e) {} }
+    setInput('');
+    if (g.queue.length) {
+      const [w, ...rest] = g.queue;
+      setG({ ...g, queue: rest, q: makeQuestion(w, dir, mode, pool), phase: 'question', fb: null, picked: null });
+    } else if (g.wrong.length) {
+      let nq = shuffle(g.wrong);
+      if (nq.length > 1 && nq[0].key === q.word.key) nq = [...nq.slice(1), nq[0]];
+      setG({ ...g, queue: nq, wrong: [], round: g.round + 1, phase: 'break', fb: null, picked: null });
+    } else {
+      const bonus = 10;
+      onResult({ key: null, ok: true, xp: bonus, mode, streak: g.best });
+      blip('win', settings);
+      setG({ ...g, xp: g.xp + bonus, phase: 'end', fb: null });
+    }
+  }
+
+  function startRound() {
+    const [w, ...rest] = g.queue;
+    setG({ ...g, queue: rest, q: makeQuestion(w, dir, mode, pool), phase: 'question' });
+  }
+
+  function hint() {
+    if (g.phase !== 'question') return;
+    const { value, full } = nextHint(input, q.answer, q.lang);
+    if (value.toLowerCase() === input.trim().toLowerCase() && value.length >= full.length) return;
+    setInput(value);
+    setG({ ...g, q: { ...q, hints: q.hints + 1 } });
+    if (inputRef.current) { try { inputRef.current.focus({ preventScroll: true }); } catch (e) {} }
+  }
+
+  function listen() {
+    speak(q.word.en, settings);
+    if (g.phase === 'question' && q.dir === 'de-en' && !q.listened) setG({ ...g, q: { ...q, listened: true } });
+  }
+
+  // Tastatur: 1-4 für Multiple Choice, Enter für Weiter
+  useEffect(() => {
+    const h = e => {
+      if (e.target && e.target.tagName === 'INPUT' && g.phase === 'question') return;
+      if (g.phase === 'feedback' && e.key === 'Enter') {
+        if (Date.now() - fbTime.current < 350) return;
+        e.preventDefault(); next();
+      } else if (g.phase === 'question' && mode === 'mc' && /^[1-4]$/.test(e.key) && q.options[+e.key - 1]) {
+        submit(q.options[+e.key - 1]);
+      } else if (g.phase === 'break' && e.key === 'Enter') { e.preventDefault(); startRound(); }
+    };
+    window.addEventListener('keydown', h);
+    return () => window.removeEventListener('keydown', h);
+  });
+
+  if (g.phase === 'break') {
+    return (
+      <div className="wrap center">
+        <div className="big-em">🔁</div>
+        <h1>Fehler-Runde!</h1>
+        <p>{g.queue.length === 1 ? 'Eine Vokabel kommt' : `${g.queue.length} Vokabeln kommen`} nochmal dran. Jetzt sitzen sie bestimmt! 💪</p>
+        <div className="card wlist" style={{ marginBottom: 22 }}>
+          {g.queue.map(w => (
+            <div className="wrow" key={w.key}><span className="en">{w.en}</span><span className="de">{w.de}</span></div>
+          ))}
+        </div>
+        <button className="btn" onClick={startRound}>Weiter üben</button>
+      </div>
+    );
+  }
+
+  if (g.phase === 'end') {
+    const firstOk = Object.values(g.first).filter(Boolean).length;
+    const acc = Math.round(firstOk / total * 100);
+    const probs = Object.values(g.problems);
+    const msg = acc === 100 ? 'Perfekt! Alles beim ersten Versuch! 🤩' : acc >= 80 ? 'Super gemacht! Fast fehlerfrei.' : acc >= 50 ? 'Gut gekämpft – alle Vokabeln sitzen jetzt!' : 'Dranbleiben lohnt sich – nochmal üben macht dich sicher!';
+    return (
+      <div className="wrap center" style={{ paddingTop: '5vh' }}>
+        <Confetti />
+        <div className="big-em">🏆</div>
+        <h1>Lektion geschafft!</h1>
+        <p>{msg}</p>
+        <div className="endstats">
+          <div className="es y"><b>+{g.xp}</b><span>XP</span></div>
+          <div className="es g"><b>{acc}%</b><span>auf Anhieb</span></div>
+          <div className="es o"><b>🔥 {g.best}</b><span>beste Serie</span></div>
+        </div>
+        {probs.length > 0 && (
+          <div className="card wlist" style={{ marginBottom: 18 }}>
+            <h3 style={{ margin: '0 0 6px', fontSize: 16 }}>Diese Wörter waren knifflig:</h3>
+            {probs.map(w => (
+              <div className="wrow" key={w.key}>
+                <button className="mini" aria-label="Anhören" onClick={() => speak(w.en, settings)}><IconSpeaker /></button>
+                <span className="en">{w.en}</span><span className="de">{w.de}</span>
+              </div>
+            ))}
+          </div>
+        )}
+        {probs.length > 0 && <button className="btn yellow" onClick={() => onRestart(probs)}>💪 Nur die kniffligen nochmal</button>}
+        <button className="btn mt" onClick={() => onRestart()}>Nochmal üben</button>
+        <button className="btn ghost mt" onClick={onExit}>Fertig</button>
+      </div>
+    );
+  }
+
+  const fb = g.fb;
+  const label = q.dir === 'de-en'
+    ? (mode === 'spell' ? 'Schreib das englische Wort' : 'Wie heißt das auf Englisch?')
+    : (mode === 'spell' ? 'Schreib die deutsche Bedeutung' : 'Was bedeutet das auf Deutsch?');
+  const multi = q.dir === 'en-de' && splitParts(q.answer, 'de').length > 1;
+
+  return (
+    <div className="wrap">
+      <div className="lbar">
+        <button className="close" aria-label="Lektion beenden" onClick={() => { if (doneCount === 0 || confirm('Lektion wirklich beenden? Deine XP bleiben gespeichert.')) onExit(); }}><IconX /></button>
+        <div className="bar"><i style={{ width: pct + '%' }} /></div>
+        <div key={streakPop} className={'streak' + (g.streak ? ' pop' : ' cold')}>🔥 {g.streak}</div>
+      </div>
+
+      {g.round > 1 && <div className="pill">🔁 Fehler-Runde {g.round - 1}</div>}
+
+      <div className="card qcard">
+        <div className="qlabel">{label}</div>
+        <div className="flag">{q.dir === 'de-en' ? '🇦🇹 Deutsch' : '🇬🇧 English'}</div>
+        <div className="prompt">{q.prompt}</div>
+        <button className="listen" onClick={listen}>
+          <IconSpeaker /> Anhören
+          {q.dir === 'de-en' && g.phase === 'question' && <span className="cost">(Tipp · −2 XP)</span>}
+        </button>
+      </div>
+
+      {mode === 'mc' ? (
+        <div className="opts">
+          {q.options.map((o, i) => {
+            let cls = 'opt';
+            if (g.phase === 'feedback') {
+              if (o === q.answer) cls += ' right';
+              else if (o === g.picked) cls += ' wrong';
+              else cls += ' dim';
+            }
+            return (
+              <button key={i} className={cls} disabled={g.phase !== 'question'} onClick={() => submit(o)}>
+                <span className="n">{i + 1}</span>{o}
+              </button>
+            );
+          })}
+        </div>
+      ) : (
+        <div>
+          <input
+            ref={inputRef}
+            className={'answer' + (fb ? (fb.ok ? ' ok' : ' bad') : '')}
+            value={input}
+            readOnly={g.phase !== 'question'}
+            onChange={e => setInput(e.target.value)}
+            onKeyDown={e => {
+              if (e.key === 'Enter') {
+                e.preventDefault(); e.stopPropagation();
+                if (g.phase === 'question') submit(input);
+                else if (Date.now() - fbTime.current > 350) next();
+              }
+            }}
+            placeholder={q.lang === 'en' ? 'auf Englisch tippen …' : 'auf Deutsch tippen …'}
+            autoCapitalize="off" autoCorrect="off" autoComplete="off" spellCheck={false}
+            enterKeyHint={g.phase === 'question' ? 'done' : 'next'}
+            inputMode="text" lang={q.lang === 'en' ? 'en-GB' : 'de-AT'}
+            aria-label="Antwort"
+          />
+          {g.phase === 'question' && (
+            <>
+              <div className="row2">
+                <button className="hintbtn" onClick={hint} onMouseDown={e => e.preventDefault()}>💡 Tipp</button>
+                <button className="btn" disabled={!input.trim()} onClick={() => submit(input)} onMouseDown={e => e.preventDefault()}>Prüfen</button>
+              </div>
+              <div className="hintnote">
+                {q.hints > 0 ? `${q.hints} Tipp${q.hints > 1 ? 's' : ''} benutzt (−${q.hints * 2} XP)` : multi ? 'Eine Bedeutung reicht.' : 'Groß-/Kleinschreibung ist egal.'}
+              </div>
+            </>
+          )}
+        </div>
+      )}
+
+      {fb && (
+        <div ref={fbRef} className={'fb ' + (fb.ok ? (fb.helped ? 'help' : 'ok') : 'bad')}>
+          <div className="head">
+            <div className="title">
+              {fb.ok ? (fb.helped ? 'Mit Hilfe geschafft 👍' : fb.praise)
+                : (fb.marks && fb.marks.dist === 1 ? 'Knapp daneben! 🤏' : 'Nicht ganz … 🙈')}
+            </div>
+            {fb.xp > 0 && <div className="xp">+{fb.xp} XP</div>}
+          </div>
+          {fb.bonus > 0 && <div className="line">🔥 {g.streak}er-Serie! +{fb.bonus} Bonus-XP</div>}
+          {fb.helped && <div className="line">Viele Tipps gebraucht – dieses Wort kommt am Ende nochmal.</div>}
+          {!fb.ok && mode === 'spell' && (
+            <>
+              <div className="line"><small>Deine Antwort: </small><span className="given">{fb.given}</span></div>
+              <div className="line"><small>So schreibt man's:</small></div>
+              <div className="sol">{fb.target.split('').map((c, i) => <span key={i} className={fb.marks.marks[i] ? 'm' : ''}>{c}</span>)}</div>
+              {splitParts(q.answer, q.lang).length > 1 && <div className="line"><small>Alle Bedeutungen: {q.answer}</small></div>}
+            </>
+          )}
+          {!fb.ok && mode === 'mc' && <div className="line"><small>Richtig ist: </small><b>{q.answer}</b></div>}
+          {!fb.ok && <div className="line"><small>Kommt am Ende nochmal dran 🔁</small></div>}
+          {fb.ok && <div className="line"><b>{q.word.en}</b> <small>=</small> {q.word.de}</div>}
+          <div className="actions">
+            <button className="listen" onClick={() => speak(q.word.en, settings)} aria-label="Nochmal anhören"><IconSpeaker /></button>
+            <button className={'btn' + (fb.ok ? '' : ' red')} onClick={next}>Weiter</button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Confetti() {
+  const pieces = useMemo(() => Array.from({ length: 60 }, (_, i) => ({
+    left: Math.random() * 100, delay: Math.random() * 0.8, dur: 2.2 + Math.random() * 1.8,
+    color: ['#58cc02', '#1cb0f6', '#ffc800', '#ff9600', '#a463f2', '#ff4b4b'][i % 6],
+  })), []);
+  return <div className="confetti">{pieces.map((p, i) => <i key={i} style={{ left: p.left + '%', background: p.color, animationDelay: p.delay + 's', animationDuration: p.dur + 's' }} />)}</div>;
+}
+
+function WordList({ unit, settings, onClose }) {
+  return (
+    <div className="modal" onClick={onClose}>
+      <div className="sheet" onClick={e => e.stopPropagation()}>
+        <div className="top"><h1>{unit.name}</h1><button className="icon-btn" aria-label="Schließen" onClick={onClose}><IconX /></button></div>
+        <div className="card wlist">
+          {unit.words.map((w, i) => (
+            <div className="wrow" key={i}>
+              <button className="mini" aria-label={'Anhören: ' + w.en} onClick={() => speak(w.en, settings)}><IconSpeaker /></button>
+              <span className="en">{w.en}</span><span className="de">{w.de}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================
+   Eltern-/Lern-Menü
+   ============================================================ */
+function ParentMenu({ data, setData, onClose, notify }) {
+  const [edit, setEdit] = useState(null); // {id|null, name, text}
+  const [voices, setVoices] = useState(refreshVoices());
+  const fileRef = useRef(null);
+
+  useEffect(() => {
+    if (!window.speechSynthesis) return;
+    const h = () => setVoices(refreshVoices());
+    speechSynthesis.addEventListener && speechSynthesis.addEventListener('voiceschanged', h);
+    const t = setTimeout(h, 600);
+    return () => { clearTimeout(t); speechSynthesis.removeEventListener && speechSynthesis.removeEventListener('voiceschanged', h); };
+  }, []);
+
+  const enVoices = voices.filter(v => /^en/i.test(v.lang)).sort((a, b) => (isGB(b) - isGB(a)) || a.name.localeCompare(b.name));
+  const hasGB = voices.some(isGB);
+  const setSettings = s => setData(d => ({ ...d, settings: { ...d.settings, ...s } }));
+  const parsed = edit ? parseWordList(edit.text) : null;
+
+  function saveUnit() {
+    const name = edit.name.trim() || 'Neues Set';
+    if (!parsed.words.length) return;
+    setData(d => {
+      if (edit.id) return { ...d, units: d.units.map(u => u.id === edit.id ? { ...u, name, words: parsed.words } : u) };
+      const id = 'u-' + Date.now().toString(36);
+      return { ...d, units: [...d.units, { id, name, words: parsed.words }], prefs: { ...d.prefs, selected: [id] } };
+    });
+    notify(`„${name}" gespeichert (${parsed.words.length} Vokabeln)`);
+    setEdit(null);
+  }
+  function delUnit(u) {
+    if (!confirm(`„${u.name}" wirklich löschen?`)) return;
+    setData(d => ({ ...d, units: d.units.filter(x => x.id !== u.id), prefs: { ...d.prefs, selected: d.prefs.selected.filter(x => x !== u.id) } }));
+  }
+  function moveUnit(i, dir) {
+    setData(d => { const us = d.units.slice(); const j = i + dir; if (j < 0 || j >= us.length) return d; [us[i], us[j]] = [us[j], us[i]]; return { ...d, units: us }; });
+  }
+  function exportBackup() {
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `vokabel-boost-backup-${dayStr()}.json`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  }
+  function importBackup(file) {
+    const r = new FileReader();
+    r.onload = () => {
+      try {
+        const d = JSON.parse(r.result);
+        if (!Array.isArray(d.units)) throw new Error('bad');
+        if (!confirm('Backup laden? Die aktuellen Daten werden ersetzt.')) return;
+        const def = defaultData();
+        setData({ ...def, ...d, settings: { ...def.settings, ...(d.settings || {}) }, prefs: { ...def.prefs, ...(d.prefs || {}) } });
+        notify('Backup geladen ✔');
+      } catch (e) { alert('Diese Datei ist kein gültiges Vokabel-Boost-Backup.'); }
+    };
+    r.readAsText(file);
+  }
+
+  return (
+    <div className="modal">
+      <div className="sheet">
+        <div className="top">
+          <h1>⚙️ Eltern/Lern-Menü</h1>
+          <button className="icon-btn" aria-label="Schließen" onClick={onClose}><IconX /></button>
+        </div>
+
+        {edit ? (
+          <div className="card">
+            <h3>{edit.id ? 'Vokabel-Set bearbeiten' : 'Neues Vokabel-Set'}</h3>
+            <input className="field" value={edit.name} onChange={e => setEdit({ ...edit, name: e.target.value })} placeholder="Name, z. B. Unit 3" />
+            <p className="help" style={{ marginTop: 12 }}>
+              Eine Vokabel pro Zeile im Format <b>Englisch - Deutsch</b>, z. B. <code>water bottle - Wasserflasche</code>.<br />
+              Mehrere Bedeutungen mit <b>/</b> oder <b>;</b> trennen (<code>happy - glücklich / fröhlich</code>) – jede davon gilt als richtig.<br />
+              Tipp: Zwei Spalten in Excel markieren, kopieren und hier einfügen funktioniert auch.
+            </p>
+            <textarea className="field" value={edit.text} onChange={e => setEdit({ ...edit, text: e.target.value })}
+              placeholder={'school bag - Schultasche\nruler - Lineal\npencil case - Federpennal'} autoCapitalize="off" autoCorrect="off" spellCheck={false} />
+            <div className="preview">
+              <span className="ok">✓ {parsed.words.length} Vokabeln erkannt</span>
+              {parsed.errors.length > 0 && <div className="err">⚠ {parsed.errors.length} Zeile(n) nicht verstanden: {parsed.errors.slice(0, 3).map(e => `Zeile ${e.line} („${e.text}")`).join(', ')}{parsed.errors.length > 3 ? ' …' : ''}</div>}
+            </div>
+            {parsed.words.length > 0 && (
+              <div className="wlist" style={{ maxHeight: 220, overflow: 'auto', marginTop: 8, border: '2px solid var(--border)', borderRadius: 12 }}>
+                {parsed.words.map((w, i) => <div className="wrow" key={i}><span className="en">{w.en}</span><span className="de">{w.de}</span></div>)}
+              </div>
+            )}
+            <div className="inline" style={{ marginTop: 14 }}>
+              <button className="btn ghost small" onClick={() => setEdit(null)}>Abbrechen</button>
+              <button className="btn small" disabled={!parsed.words.length} onClick={saveUnit}>Speichern</button>
+            </div>
+          </div>
+        ) : (
+          <>
+            <div className="card">
+              <h3>📚 Vokabel-Sets</h3>
+              {data.units.length === 0 && <p className="help">Noch keine Sets – füge eines hinzu.</p>}
+              {data.units.map((u, i) => (
+                <div className="urow" key={u.id}>
+                  <div className="nm">{u.name}<small>{u.words.length} Vokabeln</small></div>
+                  <button className="tbtn" aria-label="Nach oben" onClick={() => moveUnit(i, -1)} disabled={i === 0}>↑</button>
+                  <button className="tbtn" onClick={() => setEdit({ id: u.id, name: u.name, text: wordsToText(u.words) })}>Bearbeiten</button>
+                  <button className="tbtn danger" onClick={() => delUnit(u)}>Löschen</button>
+                </div>
+              ))}
+              <button className="btn blue small mt" onClick={() => setEdit({ id: null, name: 'Unit ' + (data.units.length + 1), text: '' })}>+ Neues Set einfügen</button>
+            </div>
+
+            <div className="card">
+              <h3>🔊 Sprachausgabe</h3>
+              <label className="sw" style={{ display: 'block' }}>
+                Sprechtempo: {data.settings.rate.toFixed(2)}×
+                <input type="range" min="0.5" max="1.2" step="0.05" value={data.settings.rate} onChange={e => setSettings({ rate: +e.target.value })} />
+              </label>
+              <select className="field" value={data.settings.voiceURI} onChange={e => setSettings({ voiceURI: e.target.value })}>
+                <option value="">Automatisch (Britisches Englisch)</option>
+                {enVoices.map(v => <option key={v.voiceURI} value={v.voiceURI}>{v.name} ({v.lang})</option>)}
+              </select>
+              <button className="btn ghost small mt" onClick={() => speak('My favourite lesson is English.', data.settings)}>▶ Stimme testen</button>
+              {!window.speechSynthesis && <div className="warn">Dieser Browser unterstützt keine Sprachausgabe.</div>}
+              {window.speechSynthesis && voices.length > 0 && !hasGB && (
+                <div className="warn">Keine britische Stimme gefunden. Am iPad: <b>Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen → Englisch → Englisch (UK)</b> eine Stimme (z. B. „Daniel" oder „Kate") laden.</div>
+              )}
+              <label className="sw"><span>Effekt-Töne (richtig/falsch)</span><input type="checkbox" checked={data.settings.sounds} onChange={e => setSettings({ sounds: e.target.checked })} /></label>
+            </div>
+
+            <div className="card">
+              <h3>🎯 Tagesziel</h3>
+              <div className="seg">
+                {[30, 50, 100, 150].map(v => <button key={v} className={data.settings.dailyGoal === v ? 'on' : ''} onClick={() => setSettings({ dailyGoal: v })}>{v} XP</button>)}
+              </div>
+            </div>
+
+            <div className="card">
+              <h3>💾 Fortschritt & Backup</h3>
+              <p className="help">Alles wird nur auf diesem Gerät gespeichert. Mit einem Backup kannst du Vokabeln und Fortschritt auf ein anderes Gerät übertragen.</p>
+              <div className="inline">
+                <button className="btn ghost small" onClick={exportBackup}>Backup speichern</button>
+                <button className="btn ghost small" onClick={() => fileRef.current && fileRef.current.click()}>Backup laden</button>
+              </div>
+              <input ref={fileRef} type="file" accept=".json,application/json" style={{ display: 'none' }} onChange={e => { if (e.target.files[0]) importBackup(e.target.files[0]); e.target.value = ''; }} />
+              <button className="btn red small mt" onClick={() => {
+                if (confirm('XP, Serien und Lern-Statistik wirklich auf 0 setzen? Die Vokabel-Sets bleiben erhalten.'))
+                  setData(d => ({ ...d, xp: 0, bestStreak: 0, dayStreak: 0, lastDay: null, todayXp: 0, todayDate: null, stats: {} }));
+              }}>Fortschritt zurücksetzen</button>
+            </div>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
