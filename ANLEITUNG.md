@@ -1,5 +1,11 @@
 # Vokabel-Boost – Anleitung
 
+**App-Adresse:** https://m-hoellerer.github.io/vokabel-boost/
+**Code:** https://github.com/m-hoellerer/vokabel-boost
+
+Am iPad: Adresse in **Safari** öffnen → **Teilen-Symbol** → **„Zum Home-Bildschirm"**.
+Änderungen am PC: im Ordner `git add -A`, `git commit -m "..."`, `git push` – nach ca. 1 Minute ist die neue Version online.
+
 ## Was gehört zur App?
 Diese Dateien gehören zusammen und müssen **gemeinsam** hochgeladen werden:
 
