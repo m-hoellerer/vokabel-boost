@@ -52,12 +52,14 @@ Alles wird nur auf dem iPad gespeichert. Im Zahnrad-Menü gibt es **„Backup sp
 | | Aufwärmen (Multiple Choice) | Schularbeits-Training (Tippen) |
 |---|---|---|
 | Richtig | +5 XP | +10 XP |
-| Tipp-Button / „Anhören" vor der Antwort | – | −2 XP pro Tipp |
+| Tipp-Button | – | −2 XP pro Tipp |
 | 5 richtige in Folge | +5 Bonus-XP | +5 Bonus-XP |
 | Lektion geschafft | +10 XP | +10 XP |
 
 - Groß-/Kleinschreibung und Leerzeichen am Anfang/Ende sind egal.
 - Englisch→Deutsch: ä/ae, ö/oe, ü/ue, ß/ss, Bindestriche und der/die/das sind egal.
+- „Anhören" gibt es vor der Antwort nur bei Englisch→Deutsch (sonst würde die Lösung vorgesagt). Nach jeder Antwort kann man das Wort anhören; bei richtiger Antwort wird es automatisch vorgesprochen.
+- **🔀 Alle Vokabeln** wählt alle Sets auf einmal – die Vokabeln kommen dann bunt gemischt. Mit „Wie viele?" lässt sich die Menge auf 10 oder 20 begrenzen.
 - Falsche Wörter kommen am Ende in einer **Fehler-Runde** wieder, bis alle sitzen.
 - Wer mehr als die Hälfte des Wortes über Tipps aufdeckt, bekommt das Wort am Ende nochmal.
 - „Sicher ✍️" auf der Unit-Karte = zuletzt im Schularbeits-Training richtig geschrieben.

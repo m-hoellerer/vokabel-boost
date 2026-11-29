@@ -74,6 +74,10 @@ h2.sec{font-size:15px;text-transform:uppercase;letter-spacing:1px;color:var(--mu
 .unit .meta{font-size:13px;color:var(--muted);margin:4px 0 10px}
 .unit .chk{position:absolute;top:12px;right:12px;width:24px;height:24px;border-radius:8px;border:2px solid var(--border);display:grid;place-items:center;font-size:14px}
 .unit.on .chk{background:var(--blue);border-color:var(--blue);color:#06263a}
+.unit.all{grid-column:1/-1;background:linear-gradient(135deg,#2a1c4a,#12304a);border-color:#4b3a80;box-shadow:0 4px 0 #4b3a80}
+.unit.all.on{border-color:var(--purple);box-shadow:0 4px 0 var(--purple-d)}
+.unit.all.on .chk{background:var(--purple);border-color:var(--purple);color:#1d0d38}
+.unit.all .meta{margin-bottom:0}
 .unit .look{margin-top:10px;font-size:13px;color:var(--blue);background:none;border:0;padding:0}
 
 .modes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -556,6 +560,10 @@ function Home({ data, todayXp, dayStreak, selectedWords, hardWords, setPrefs, on
     const sel = prefs.selected.includes(id) ? prefs.selected.filter(x => x !== id) : [...prefs.selected, id];
     setPrefs({ selected: sel });
   };
+  const allIds = data.units.map(u => u.id);
+  const allOn = allIds.length > 0 && allIds.every(id => prefs.selected.includes(id));
+  const totalWords = data.units.reduce((n, u) => n + u.words.length, 0);
+  const toggleAll = () => setPrefs({ selected: allOn ? [] : allIds });
 
   return (
     <div className="wrap">
@@ -584,6 +592,14 @@ function Home({ data, todayXp, dayStreak, selectedWords, hardWords, setPrefs, on
 
       <h2 className="sec">1 · Welche Vokabeln?</h2>
       <div className="units">
+        {data.units.length > 1 && (
+          <div role="button" tabIndex={0} className={'unit all' + (allOn ? ' on' : '')} onClick={toggleAll}
+            onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleAll(); } }}>
+            <div className="chk">{allOn ? '✓' : ''}</div>
+            <div className="nm">🔀 Alle Vokabeln</div>
+            <div className="meta">{totalWords} Vokabeln aus allen {data.units.length} Sets – bunt gemischt</div>
+          </div>
+        )}
         {data.units.map(u => {
           const on = prefs.selected.includes(u.id);
           const sure = u.words.filter(w => (data.stats[u.id + '|' + w.en] || {}).spell === true).length;
@@ -657,7 +673,7 @@ function makeQuestion(word, dirSetting, mode, pool) {
     });
     options = shuffle([answer, ...distract]);
   }
-  return { word, dir, prompt, answer, lang, options, hints: 0, listened: false };
+  return { word, dir, prompt, answer, lang, options, hints: 0 };
 }
 
 function Lesson({ words, mode, dir, allWords, settings, onResult, onExit, onRestart }) {
@@ -699,7 +715,7 @@ function Lesson({ words, mode, dir, allWords, settings, onResult, onExit, onRest
     let xp = 0, bonus = 0;
     if (ok) {
       const base = mode === 'mc' ? 5 : 10;
-      xp = Math.max(1, base - 2 * q.hints - (q.listened ? 2 : 0));
+      xp = Math.max(1, base - 2 * q.hints);
     }
     const streak = clean ? g.streak + 1 : ok ? g.streak : 0;
     if (clean && streak % 5 === 0) bonus = 5;
@@ -755,7 +771,6 @@ function Lesson({ words, mode, dir, allWords, settings, onResult, onExit, onRest
 
   function listen() {
     speak(q.word.en, settings);
-    if (g.phase === 'question' && q.dir === 'de-en' && !q.listened) setG({ ...g, q: { ...q, listened: true } });
   }
 
   // Tastatur: 1-4 für Multiple Choice, Enter für Weiter
@@ -843,10 +858,11 @@ function Lesson({ words, mode, dir, allWords, settings, onResult, onExit, onRest
         <div className="qlabel">{label}</div>
         <div className="flag">{q.dir === 'de-en' ? '🇦🇹 Deutsch' : '🇬🇧 English'}</div>
         <div className="prompt">{q.prompt}</div>
-        <button className="listen" onClick={listen}>
-          <IconSpeaker /> Anhören
-          {q.dir === 'de-en' && g.phase === 'question' && <span className="cost">(Tipp · −2 XP)</span>}
-        </button>
+        {/* Bei Deutsch → Englisch würde "Anhören" die Lösung vorsagen – daher nur bei Englisch → Deutsch.
+            Nach der Antwort gibt es den Anhören-Button im Ergebnis-Feld. */}
+        {q.dir === 'en-de' && (
+          <button className="listen" onClick={listen}><IconSpeaker /> Anhören</button>
+        )}
       </div>
 
       {mode === 'mc' ? (
