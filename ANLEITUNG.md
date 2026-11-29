@@ -45,6 +45,15 @@ In der App: **Zahnrad ⚙️ → „+ Neues Set einfügen"**.
 Die App nutzt die Stimmen des iPads. Falls die Aussprache amerikanisch klingt:
 **Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen → Englisch → Englisch (UK)** → z. B. „Daniel" oder „Kate" laden. Im Zahnrad-Menü der App lässt sich die Stimme dann auswählen und testen.
 
+## Statistik 📊
+Das Balken-Symbol oben rechts (neben dem Zahnrad) öffnet die Statistik – wahlweise für die letzten 7 oder 30 Tage:
+- **Kennzahlen:** XP, Trefferquote, geübte Vokabeln, Lernzeit, Lerntage und Lektionen – mit Vergleich zum Zeitraum davor (▲/▼).
+- **Verlauf pro Tag:** umschaltbar zwischen XP (mit Tagesziel-Linie), Geübt, Treffer %, Minuten und Sichere Wörter. Antippen eines Tages zeigt die Details.
+- **Fortschritt pro Set:** wie viele Wörter je Set schon sicher sitzen und wie viele noch nie geübt wurden.
+- **Die kniffligsten Wörter** und eine **Tagesübersicht** als Tabelle.
+
+Lernzeit = aktive Zeit pro Frage (höchstens 1 Minute pro Frage, damit Pausen nicht mitzählen). Die Statistik beginnt mit dem Tag dieses Updates.
+
 ## Fortschritt sichern
 Alles wird nur auf dem iPad gespeichert. Im Zahnrad-Menü gibt es **„Backup speichern"** / **„Backup laden"**, z. B. um Vokabel-Sets vom PC auf das iPad zu übertragen.
 

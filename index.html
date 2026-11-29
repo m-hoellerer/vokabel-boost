@@ -209,7 +209,42 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--green)}
 .warn{background:#3a2610;border:2px solid #5e3c12;color:#ffd09a;border-radius:12px;padding:10px 12px;font-size:14px;margin-top:10px;line-height:1.4}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--surface2);border:2px solid var(--border);padding:12px 18px;border-radius:14px;z-index:30;font-size:15px;animation:slide .25s}
 
+/* statistik */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.kpi{background:var(--surface);border:2px solid var(--border);border-radius:16px;padding:12px}
+.kpi>span:first-child{font-size:13px;color:var(--muted)}
+.kpi b{display:block;font-size:24px;font-weight:900;margin:2px 0}
+.delta{display:block;font-size:12px;color:var(--muted);font-weight:700}
+.delta.up{color:var(--green)} .delta.down{color:#ff8a8a}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.chip{display:inline-flex;align-items:center;gap:7px;border:2px solid var(--border);background:var(--bg2);border-radius:99px;padding:7px 12px;font-size:13px;color:var(--muted)}
+.chip i{width:10px;height:10px;border-radius:3px}
+.chip.on{color:var(--text);border-color:var(--text);background:var(--surface2)}
+.chart{position:relative;width:100%;user-select:none;-webkit-user-select:none}
+.chart svg{display:block}
+.chart .ax{fill:var(--muted);font-size:11px;font-weight:700;font-family:inherit}
+.chart .ax.today{fill:var(--text)}
+.tip{position:absolute;top:0;transform:translateX(-50%);background:var(--bg2);border:2px solid var(--border);border-radius:12px;padding:8px 12px;font-size:13px;pointer-events:none;white-space:nowrap;box-shadow:0 8px 20px #0008}
+.tip b{display:block;margin-bottom:2px}
+.tip span{display:flex;align-items:center;gap:6px}
+.tip i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.tip small{display:block;color:var(--muted);font-weight:700}
+.muted{color:var(--muted);font-weight:700;font-size:13px}
+.setrow{display:grid;grid-template-columns:minmax(90px,1.2fr) 2fr 96px;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--border)}
+.setrow:last-child{border-bottom:0}
+.setrow .sn{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.setrow .sv{font-size:14px;min-width:54px;text-align:right}
+.setrow .sv small{color:var(--muted);font-weight:700}
+.wrow .cnt{font-size:12px;color:var(--muted);white-space:nowrap;flex:none}
+.dtable{width:100%;border-collapse:collapse;font-size:14px}
+.dtable th{text-align:right;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.5px;padding:6px 8px;border-bottom:2px solid var(--border)}
+.dtable td{text-align:right;padding:9px 8px;border-bottom:1px solid var(--border);font-variant-numeric:tabular-nums}
+.dtable th:first-child,.dtable td:first-child{text-align:left}
+
 @media (max-width:520px){
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .setrow{grid-template-columns:1fr 96px;row-gap:6px}
+  .setrow .sn{grid-column:1/-1;white-space:normal}
   .stats{grid-template-columns:repeat(2,1fr)}
   .modes{grid-template-columns:1fr}
   .opts{grid-template-columns:1fr}
@@ -278,7 +313,7 @@ function defaultData() {
   return {
     units: DEFAULT_UNITS, defaultsVersion: DEFAULTS_VERSION, knownDefaults: DEFAULT_IDS, deletedDefaults: [],
     xp: 0, bestStreak: 0, dayStreak: 0, lastDay: null, todayXp: 0, todayDate: null,
-    stats: {},
+    stats: {}, history: {},
     settings: { rate: 0.85, voiceURI: '', sounds: true, dailyGoal: 50 },
     prefs: { mode: 'mc', dir: 'de-en', size: 0, selected: ['unit-1'] },
   };
@@ -464,6 +499,7 @@ function blip(kind, settings) {
    ============================================================ */
 const IconGear = () => (<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>);
 const IconSpeaker = () => (<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>);
+const IconChart = () => (<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><path d="M4 20h16"/><path d="M7 16v-5"/><path d="M12 16V6"/><path d="M17 16v-8"/></svg>);
 const IconX = () => (<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>);
 
 /* ============================================================
@@ -475,6 +511,7 @@ function App() {
   const [lesson, setLesson] = useState(null);
   const [showParent, setShowParent] = useState(false);
   const [wordView, setWordView] = useState(null);
+  const [showStats, setShowStats] = useState(false);
   const [toast, setToast] = useState('');
 
   useEffect(() => { saveData(data); }, [data]);
@@ -488,7 +525,7 @@ function App() {
   const liveDayStreak = (data.lastDay === today || data.lastDay === dayStr(-1)) ? data.dayStreak : 0;
   const hardWords = allWords.filter(w => { const s = data.stats[w.key]; return s && s.w > 0 && (s.last === false || s.w >= s.c); });
 
-  function handleResult({ key, ok, xp, mode, streak }) {
+  function handleResult({ key, ok, xp, mode, streak, dt, lessonDone }) {
     setData(d => {
       const t = dayStr();
       let { dayStreak, lastDay, todayXp, todayDate } = d;
@@ -502,7 +539,21 @@ function App() {
         if (mode === 'spell') s.spell = ok;
         stats[key] = s;
       }
-      return { ...d, xp: d.xp + xp, todayXp: todayXp + xp, todayDate, dayStreak, lastDay, bestStreak: Math.max(d.bestStreak, streak || 0), stats };
+      // Tagesverlauf für die Statistik
+      const h = { xp: 0, n: 0, ok: 0, sn: 0, sok: 0, ms: 0, lessons: 0, ...((d.history || {})[t] || {}) };
+      h.xp += xp;
+      if (key) {
+        h.n++; if (ok) h.ok++;
+        if (mode === 'spell') { h.sn++; if (ok) h.sok++; }
+        h.ms += Math.max(0, Math.min(dt || 0, 60000));
+      }
+      if (lessonDone) h.lessons++;
+      const wordKeys = new Set(d.units.flatMap(u => u.words.map(w => u.id + '|' + w.en)));
+      h.sure = Object.keys(stats).filter(k => stats[k].spell === true && wordKeys.has(k)).length;
+      const history = { ...(d.history || {}), [t]: h };
+      const days = Object.keys(history).sort();
+      if (days.length > 400) days.slice(0, days.length - 400).forEach(k => delete history[k]);
+      return { ...d, xp: d.xp + xp, todayXp: todayXp + xp, todayDate, dayStreak, lastDay, bestStreak: Math.max(d.bestStreak, streak || 0), stats, history };
     });
   }
 
@@ -529,6 +580,7 @@ function App() {
           onStart={() => startLesson(selectedWords)}
           onHard={() => startLesson(hardWords, { size: 0 })}
           onParent={() => setShowParent(true)}
+          onStats={() => setShowStats(true)}
           onViewWords={u => setWordView(u)}
         />
       )}
@@ -542,6 +594,7 @@ function App() {
       )}
       {showParent && <ParentMenu data={data} setData={setData} onClose={() => setShowParent(false)} notify={setToast} />}
       {wordView && <WordList unit={wordView} settings={data.settings} onClose={() => setWordView(null)} />}
+      {showStats && <Stats data={data} allWords={allWords} onClose={() => setShowStats(false)} />}
       {toast && <div className="toast">{toast}</div>}
     </>
   );
@@ -550,7 +603,7 @@ function App() {
 /* ============================================================
    Startseite
    ============================================================ */
-function Home({ data, todayXp, dayStreak, selectedWords, hardWords, setPrefs, onStart, onHard, onParent, onViewWords }) {
+function Home({ data, todayXp, dayStreak, selectedWords, hardWords, setPrefs, onStart, onHard, onParent, onStats, onViewWords }) {
   const { prefs, settings } = data;
   const level = Math.floor(data.xp / XP_PER_LEVEL) + 1;
   const goalPct = Math.min(100, Math.round(todayXp / settings.dailyGoal * 100));
@@ -572,7 +625,10 @@ function Home({ data, todayXp, dayStreak, selectedWords, hardWords, setPrefs, on
           <div className="logo-badge">🚀</div>
           <div>Vokabel-Boost<small>English · 1. Klasse</small></div>
         </div>
-        <button className="icon-btn" aria-label="Eltern- und Lern-Menü" title="Eltern/Lern-Menü" onClick={onParent}><IconGear /></button>
+        <div style={{ display: 'flex', gap: 10 }}>
+          <button className="icon-btn" aria-label="Statistik" title="Statistik" onClick={onStats}><IconChart /></button>
+          <button className="icon-btn" aria-label="Eltern- und Lern-Menü" title="Eltern/Lern-Menü" onClick={onParent}><IconGear /></button>
+        </div>
       </div>
 
       <div className="stats">
@@ -689,6 +745,8 @@ function Lesson({ words, mode, dir, allWords, settings, onResult, onExit, onRest
   const inputRef = useRef(null);
   const fbRef = useRef(null);
   const fbTime = useRef(0);
+  const qStart = useRef(Date.now());
+  useEffect(() => { if (g.phase === 'question') qStart.current = Date.now(); }, [g.q, g.phase]);
 
   const doneCount = Object.keys(g.done).length;
   const pct = Math.round(doneCount / total * 100);
@@ -724,7 +782,7 @@ function Lesson({ words, mode, dir, allWords, settings, onResult, onExit, onRest
     blip(ok ? 'ok' : 'bad', settings);
     if (ok) speak(q.word.en, settings);
     if (clean) setStreakPop(p => p + 1);
-    onResult({ key, ok: clean, xp, mode, streak });
+    onResult({ key, ok: clean, xp, mode, streak, dt: Date.now() - qStart.current });
 
     const marks = !ok && mode === 'spell' ? diffMarks(given, target) : null;
     const done = clean ? { ...g.done, [key]: true } : g.done;
@@ -749,7 +807,7 @@ function Lesson({ words, mode, dir, allWords, settings, onResult, onExit, onRest
       setG({ ...g, queue: nq, wrong: [], round: g.round + 1, phase: 'break', fb: null, picked: null });
     } else {
       const bonus = 10;
-      onResult({ key: null, ok: true, xp: bonus, mode, streak: g.best });
+      onResult({ key: null, ok: true, xp: bonus, mode, streak: g.best, lessonDone: true });
       blip('win', settings);
       setG({ ...g, xp: g.xp + bonus, phase: 'end', fb: null });
     }
@@ -956,6 +1014,244 @@ function Confetti() {
   return <div className="confetti">{pieces.map((p, i) => <i key={i} style={{ left: p.left + '%', background: p.color, animationDelay: p.delay + 's', animationDuration: p.dur + 's' }} />)}</div>;
 }
 
+/* ============================================================
+   Statistik
+   ============================================================ */
+const WD = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
+const parseDay = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const fmtDay = (s, long) => { const d = parseDay(s); return (long ? WD[d.getDay()] + ', ' : '') + d.getDate() + '.' + (d.getMonth() + 1) + '.'; };
+const fmtMin = ms => { const m = Math.round(ms / 60000); return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + (m % 60) + ' min'; };
+
+const METRICS = [
+  { id: 'xp', label: 'XP', color: 'var(--yellow)', get: h => h ? h.xp : null, fmt: v => v + ' XP' },
+  { id: 'n', label: 'Geübt', color: 'var(--green)', get: h => h ? h.n : null, fmt: v => v + ' Vokabeln' },
+  { id: 'acc', label: 'Treffer %', color: 'var(--blue)', get: h => h && h.n ? Math.round(h.ok / h.n * 100) : null, fmt: v => v + ' % richtig', max: 100 },
+  { id: 'min', label: 'Minuten', color: 'var(--purple)', get: h => h ? Math.round(h.ms / 6000) / 10 : null, fmt: v => v.toLocaleString('de-AT') + ' min' },
+  { id: 'sure', label: 'Sichere Wörter', color: 'var(--orange)', get: h => h && h.sure != null ? h.sure : null, fmt: v => v + ' sicher', line: true },
+];
+
+function niceMax(v) {
+  if (v <= 5) return 5;
+  const p = Math.pow(10, Math.floor(Math.log10(v)));
+  for (const m of [1, 2, 2.5, 5, 10]) if (m * p >= v) return m * p;
+  return 10 * p;
+}
+
+function TrendChart({ days, metric, goal }) {
+  const ref = useRef(null);
+  const [w, setW] = useState(600);
+  const [hover, setHover] = useState(null);
+  useEffect(() => {
+    const el = ref.current; if (!el) return;
+    const upd = () => setW(el.clientWidth || 600);
+    upd();
+    if (window.ResizeObserver) { const ro = new ResizeObserver(upd); ro.observe(el); return () => ro.disconnect(); }
+    window.addEventListener('resize', upd); return () => window.removeEventListener('resize', upd);
+  }, []);
+
+  // Werte; bei "sichere Wörter" wird der letzte Stand fortgeschrieben
+  let carry = null;
+  const vals = days.map(d => {
+    let v = metric.get(d.h);
+    if (metric.line) { if (v == null) v = carry; else carry = v; }
+    return v;
+  });
+  const H = 210, L = 36, R = 10, T = 14, B = 26;
+  const iw = Math.max(50, w - L - R), ih = H - T - B;
+  const top = metric.max || niceMax(Math.max(1, ...vals.filter(v => v != null), metric.id === 'xp' && goal ? goal : 0) * 1.08);
+  const step = iw / days.length;
+  const x = i => L + step * i + step / 2;
+  const y = v => T + ih - (v / top) * ih;
+  const bw = Math.max(4, Math.min(26, step * 0.62));
+  const ticks = [0, top / 2, top];
+  const labelEvery = days.length <= 10 ? 1 : days.length <= 16 ? 2 : 5;
+  const linePts = vals.map((v, i) => v == null ? null : [x(i), y(v)]);
+  let path = '';
+  linePts.forEach(p => { if (p) path += (path ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); });
+  const hv = hover != null ? vals[hover] : null;
+
+  return (
+    <div ref={ref} className="chart" onMouseLeave={() => setHover(null)}>
+      <svg width={w} height={H} role="img" aria-label={metric.label + ' pro Tag'}>
+        {ticks.map((t, i) => (
+          <g key={i}>
+            <line x1={L} x2={w - R} y1={y(t)} y2={y(t)} stroke="var(--border)" strokeWidth="1" strokeDasharray={i === 0 ? '' : '2 4'} />
+            <text x={L - 8} y={y(t) + 4} textAnchor="end" className="ax">{Math.round(t)}</text>
+          </g>
+        ))}
+        {metric.id === 'xp' && goal && goal <= top && (
+          <line x1={L} x2={w - R} y1={y(goal)} y2={y(goal)} stroke="var(--muted)" strokeWidth="1.5" strokeDasharray="6 5" />
+        )}
+        {hover != null && <rect x={x(hover) - step / 2} y={T} width={step} height={ih} fill="#ffffff0d" rx="6" />}
+        {metric.line ? (
+          <g>
+            {path && <path d={path} fill="none" stroke={metric.color} strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />}
+            {linePts.map((p, i) => p && days[i].h && <circle key={i} cx={p[0]} cy={p[1]} r={hover === i ? 6 : 4} fill={metric.color} stroke="var(--surface)" strokeWidth="2" />)}
+          </g>
+        ) : vals.map((v, i) => {
+          if (!v) return null;
+          const h = Math.max(2, (v / top) * ih), r = Math.min(4, bw / 2, h);
+          const x0 = x(i) - bw / 2, y0 = T + ih - h, yb = T + ih;
+          return <path key={i} d={`M${x0} ${yb}V${y0 + r}Q${x0} ${y0} ${x0 + r} ${y0}H${x0 + bw - r}Q${x0 + bw} ${y0} ${x0 + bw} ${y0 + r}V${yb}Z`}
+            fill={metric.color} opacity={hover == null || hover === i ? 1 : 0.55} />;
+        })}
+        {metric.id === 'xp' && goal && goal <= top && (
+          <g>
+            <rect x={L + 2} y={y(goal) - 9} width={44} height={18} rx="6" fill="var(--surface)" stroke="var(--border)" />
+            <text x={L + 24} y={y(goal) + 4} textAnchor="middle" className="ax">Ziel</text>
+          </g>
+        )}
+        {days.map((d, i) => (i % labelEvery === 0 || i === days.length - 1) && (days.length - 1 - i >= labelEvery / 2 || i === days.length - 1) ? (
+          <text key={'l' + i} x={x(i)} y={H - 8} textAnchor="middle" className={'ax' + (i === days.length - 1 ? ' today' : '')}>
+            {i === days.length - 1 ? 'heute' : days.length <= 10 ? WD[parseDay(d.date).getDay()] : fmtDay(d.date)}
+          </text>
+        ) : null)}
+        {days.map((d, i) => (
+          <rect key={'h' + i} x={x(i) - step / 2} y={0} width={step} height={H} fill="transparent"
+            onMouseEnter={() => setHover(i)} onClick={() => setHover(hover === i ? null : i)} style={{ cursor: 'pointer' }} />
+        ))}
+      </svg>
+      {hover != null && (
+        <div className="tip" style={{ left: Math.min(Math.max(x(hover), 70), w - 70) }}>
+          <b>{fmtDay(days[hover].date, true)}</b>
+          <span><i style={{ background: metric.color }} />{hv == null ? 'nicht geübt' : metric.fmt(hv)}</span>
+          {days[hover].h && metric.id !== 'n' && <small>{days[hover].h.n} Vokabeln geübt</small>}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Stats({ data, allWords, onClose }) {
+  const [range, setRange] = useState(7);
+  const [mid, setMid] = useState('xp');
+  const history = data.history || {};
+  const metric = METRICS.find(m => m.id === mid);
+
+  const mkDays = (from, count) => Array.from({ length: count }, (_, i) => { const date = dayStr(from + i); return { date, h: history[date] || null }; });
+  const days = mkDays(-(range - 1), range);
+  const prev = mkDays(-(2 * range - 1), range);
+  const sum = (ds, f) => ds.reduce((s, d) => s + (d.h ? f(d.h) : 0), 0);
+  const cur = { xp: sum(days, h => h.xp), n: sum(days, h => h.n), ok: sum(days, h => h.ok), ms: sum(days, h => h.ms), act: days.filter(d => d.h && d.h.n).length, les: sum(days, h => h.lessons || 0) };
+  const old = { xp: sum(prev, h => h.xp), n: sum(prev, h => h.n), ok: sum(prev, h => h.ok) };
+  const acc = cur.n ? Math.round(cur.ok / cur.n * 100) : null;
+  const oldAcc = old.n ? Math.round(old.ok / old.n * 100) : null;
+  const prevActive = prev.some(d => d.h && d.h.n);
+  const delta = (a, b, unit) => {
+    if (!prevActive || b == null || a == null) return null;
+    const d = a - b;
+    return <span className={'delta ' + (d > 0 ? 'up' : d < 0 ? 'down' : '')}>{d > 0 ? '▲ +' : d < 0 ? '▼ ' : '= '}{d}{unit} ggü. davor</span>;
+  };
+  const hasAny = Object.keys(history).length > 0;
+  const sureNow = allWords.filter(w => (data.stats[w.key] || {}).spell === true).length;
+
+  const hard = allWords.map(w => ({ w, s: data.stats[w.key] })).filter(x => x.s && x.s.w > 0)
+    .sort((a, b) => (b.s.w - b.s.c * 0.5) - (a.s.w - a.s.c * 0.5)).slice(0, 8);
+  const tableDays = days.filter(d => d.h && (d.h.n || d.h.xp)).reverse();
+
+  return (
+    <div className="modal">
+      <div className="sheet">
+        <div className="top">
+          <h1>📊 Statistik</h1>
+          <button className="icon-btn" aria-label="Schließen" onClick={onClose}><IconX /></button>
+        </div>
+
+        <div className="seg" style={{ marginBottom: 14 }}>
+          {[[7, 'Letzte 7 Tage'], [30, 'Letzte 30 Tage']].map(([v, l]) => (
+            <button key={v} className={range === v ? 'on' : ''} onClick={() => setRange(v)}>{l}</button>
+          ))}
+        </div>
+
+        {!hasAny ? (
+          <div className="card" style={{ textAlign: 'center', padding: 28 }}>
+            <div style={{ fontSize: 44 }}>🌱</div>
+            <h3 style={{ margin: '8px 0' }}>Noch keine Daten</h3>
+            <p className="help" style={{ margin: 0 }}>Nach der ersten Übung siehst du hier jeden Tag, wie du besser wirst.</p>
+          </div>
+        ) : (
+          <>
+            <div className="kpis">
+              <div className="kpi"><span>⚡ XP</span><b>{cur.xp}</b>{delta(cur.xp, old.xp, '')}</div>
+              <div className="kpi"><span>✅ Trefferquote</span><b>{acc == null ? '–' : acc + ' %'}</b>{delta(acc, oldAcc, ' %')}</div>
+              <div className="kpi"><span>📚 Vokabeln geübt</span><b>{cur.n}</b>{delta(cur.n, old.n, '')}</div>
+              <div className="kpi"><span>⏱️ Lernzeit</span><b>{fmtMin(cur.ms)}</b><span className="delta">{cur.act} von {range} Tagen geübt · {cur.les} Lektionen</span></div>
+            </div>
+
+            <div className="card">
+              <h3>Verlauf pro Tag</h3>
+              <div className="chips">
+                {METRICS.map(m => (
+                  <button key={m.id} className={'chip' + (mid === m.id ? ' on' : '')} onClick={() => setMid(m.id)}>
+                    <i style={{ background: m.color }} />{m.label}
+                  </button>
+                ))}
+              </div>
+              <TrendChart key={range + mid} days={days} metric={metric} goal={data.settings.dailyGoal} />
+              <p className="help" style={{ margin: '6px 0 0', fontSize: 12 }}>
+                {mid === 'sure' ? '„Sicher" = Wort zuletzt im Schularbeits-Training richtig geschrieben. ' : ''}
+                Tippe auf einen Tag für Details.
+              </p>
+            </div>
+          </>
+        )}
+
+        <div className="card">
+          <h3>Fortschritt pro Set <small className="muted">· {sureNow} von {allWords.length} Wörtern sicher</small></h3>
+          {data.units.map(u => {
+            const n = u.words.length, s = u.words.filter(w => (data.stats[u.id + '|' + w.en] || {}).spell === true).length;
+            const tried = u.words.filter(w => data.stats[u.id + '|' + w.en]).length;
+            return (
+              <div className="setrow" key={u.id}>
+                <div className="sn">{u.name}</div>
+                <div className="bar thin"><i style={{ width: (n ? s / n * 100 : 0) + '%' }} /></div>
+                <div className="sv">{s}/{n}<small>{tried < n ? ` · ${n - tried} neu` : ''}</small></div>
+              </div>
+            );
+          })}
+        </div>
+
+        {hard.length > 0 && (
+          <div className="card">
+            <h3>Die kniffligsten Wörter</h3>
+            <div className="wlist">
+              {hard.map(({ w, s }) => (
+                <div className="wrow" key={w.key}>
+                  <span className="en">{w.en}</span>
+                  <span className="de">{w.de}</span>
+                  <span className="cnt">{s.w}× ✗ · {s.c}× ✓</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {tableDays.length > 0 && (
+          <div className="card">
+            <h3>Tagesübersicht</h3>
+            <div style={{ overflowX: 'auto' }}>
+              <table className="dtable">
+                <thead><tr><th>Tag</th><th>XP</th><th>Geübt</th><th>Richtig</th><th>Zeit</th></tr></thead>
+                <tbody>
+                  {tableDays.map(d => (
+                    <tr key={d.date}>
+                      <td>{fmtDay(d.date, true)}</td>
+                      <td>{d.h.xp}</td>
+                      <td>{d.h.n}</td>
+                      <td>{d.h.n ? Math.round(d.h.ok / d.h.n * 100) + ' %' : '–'}</td>
+                      <td>{fmtMin(d.h.ms)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
 function WordList({ unit, settings, onClose }) {
   return (
     <div className="modal" onClick={onClose}>
@@ -1125,7 +1421,7 @@ function ParentMenu({ data, setData, onClose, notify }) {
               <input ref={fileRef} type="file" accept=".json,application/json" style={{ display: 'none' }} onChange={e => { if (e.target.files[0]) importBackup(e.target.files[0]); e.target.value = ''; }} />
               <button className="btn red small mt" onClick={() => {
                 if (confirm('XP, Serien und Lern-Statistik wirklich auf 0 setzen? Die Vokabel-Sets bleiben erhalten.'))
-                  setData(d => ({ ...d, xp: 0, bestStreak: 0, dayStreak: 0, lastDay: null, todayXp: 0, todayDate: null, stats: {} }));
+                  setData(d => ({ ...d, xp: 0, bestStreak: 0, dayStreak: 0, lastDay: null, todayXp: 0, todayDate: null, stats: {}, history: {} }));
               }}>Fortschritt zurücksetzen</button>
             </div>
           </>
