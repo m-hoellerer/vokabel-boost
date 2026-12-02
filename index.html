@@ -241,7 +241,50 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--green)}
 .dtable td{text-align:right;padding:9px 8px;border-bottom:1px solid var(--border);font-variant-numeric:tabular-nums}
 .dtable th:first-child,.dtable td:first-child{text-align:left}
 
+/* übungen */
+.tabs{margin-bottom:4px}
+.tabs button{font-size:16px;padding:13px 6px}
+.unit.go{cursor:pointer}
+.unit .em{font-size:28px;line-height:1;margin-bottom:6px}
+.unit .tag{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
+.qtext{font-size:clamp(22px,5.4vw,30px);font-weight:900;line-height:1.35;word-break:break-word;margin:6px 0 4px}
+.qpic{font-size:clamp(54px,14vw,76px);line-height:1.1;margin:2px 0 6px}
+.gap{display:inline-block;min-width:3.2em;border-bottom:3px dashed var(--blue);color:var(--blue);padding:0 4px;margin:0 2px}
+.gap.filled{border-bottom-style:solid}
+.gap.ok{color:var(--green);border-color:var(--green)}
+.gap.bad{color:var(--orange);border-color:var(--orange)}
+.qde{font-size:14px;color:var(--muted);margin-top:6px}
+.build{min-height:64px;border:2px dashed var(--border);border-radius:16px;padding:10px;display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;margin-bottom:14px;background:var(--bg2)}
+.build.ok{border-color:var(--green);border-style:solid}
+.build.bad{border-color:var(--red);border-style:solid}
+.build .ph{color:var(--faint);font-size:14px;align-self:center;padding-left:6px}
+.tiles{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:14px}
+.tile{border:2px solid var(--border);background:var(--surface);box-shadow:0 3px 0 var(--border);border-radius:12px;padding:10px 14px;font-size:19px}
+.tile:active:not(:disabled){transform:translateY(3px);box-shadow:none}
+.tile.gone{visibility:hidden}
+.dlines{display:grid;gap:8px;margin-bottom:14px}
+.dline{display:flex;gap:10px;align-items:flex-start;text-align:left;border:2px solid var(--border);background:var(--surface);box-shadow:0 3px 0 var(--border);border-radius:14px;padding:11px 12px;font-size:17px;line-height:1.3;width:100%}
+.dline:active:not(:disabled){transform:translateY(3px);box-shadow:none}
+.dline .who{flex:none;min-width:84px;color:var(--blue);font-weight:900}
+.dline .no{flex:none;width:24px;height:24px;border-radius:8px;background:var(--blue);color:#032233;display:grid;place-items:center;font-size:13px}
+.dline.gone{display:none}
+.dline.placed{background:var(--bg2)}
+.match{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.match .col{display:grid;gap:8px;align-content:start}
+.mitem{text-align:left;border:2px solid var(--border);background:var(--surface);box-shadow:0 3px 0 var(--border);border-radius:14px;padding:11px 10px;font-size:16px;line-height:1.25;min-height:54px;position:relative}
+.mitem.sel{border-color:var(--blue);background:#12304a;box-shadow:0 3px 0 var(--blue-d)}
+.mitem.done{border-color:var(--green);background:var(--green-bg);box-shadow:none;color:#b8f28c}
+.mitem.wrong{border-color:var(--red);background:var(--red-bg);animation:shake .35s}
+.mitem .pn{position:absolute;top:-8px;right:-6px;width:22px;height:22px;border-radius:7px;background:var(--green);color:#0d2600;font-size:12px;display:grid;place-items:center}
+.opts.two{grid-template-columns:1fr 1fr}
+.opts.three{grid-template-columns:1fr 1fr 1fr}
+.opts.center .opt{text-align:center;padding:14px}
+.fb .solline{font-size:18px;font-weight:900;margin:6px 0}
+
 @media (max-width:520px){
+  .opts.three{grid-template-columns:1fr}
+  .dline .who{min-width:0}
+  .dline{flex-wrap:wrap}
   .kpis{grid-template-columns:repeat(2,1fr)}
   .setrow{grid-template-columns:1fr 96px;row-gap:6px}
   .setrow .sn{grid-column:1/-1;white-space:normal}
@@ -259,6 +302,7 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--green)}
 <script src="vendor/react-dom.production.min.js"></script>
 <script src="vendor/babel.min.js"></script>
 <script src="vokabeln.js"></script>
+<script src="uebungen.js"></script>
 <script>
   if (!window.React || !window.Babel) {
     document.getElementById('root').innerHTML = '<div class="loading">Die App konnte nicht geladen werden.<br>Bitte prüfen, ob der Ordner „vendor" mit hochgeladen wurde, und neu laden.</div>';
@@ -313,9 +357,9 @@ function defaultData() {
   return {
     units: DEFAULT_UNITS, defaultsVersion: DEFAULTS_VERSION, knownDefaults: DEFAULT_IDS, deletedDefaults: [],
     xp: 0, bestStreak: 0, dayStreak: 0, lastDay: null, todayXp: 0, todayDate: null,
-    stats: {}, history: {},
+    stats: {}, exStats: {}, history: {},
     settings: { rate: 0.85, voiceURI: '', sounds: true, dailyGoal: 50 },
-    prefs: { mode: 'mc', dir: 'de-en', size: 0, selected: ['unit-1'] },
+    prefs: { mode: 'mc', dir: 'de-en', size: 0, selected: ['unit-1'], tab: 'vok' },
   };
 }
 function loadData() {
@@ -525,35 +569,47 @@ function App() {
   const liveDayStreak = (data.lastDay === today || data.lastDay === dayStr(-1)) ? data.dayStreak : 0;
   const hardWords = allWords.filter(w => { const s = data.stats[w.key]; return s && s.w > 0 && (s.last === false || s.w >= s.c); });
 
-  function handleResult({ key, ok, xp, mode, streak, dt, lessonDone }) {
+  function handleResult({ key, ok, xp, mode, streak, dt, lessonDone, src }) {
+    const isEx = src === 'ex';
     setData(d => {
       const t = dayStr();
       let { dayStreak, lastDay, todayXp, todayDate } = d;
       if (todayDate !== t) { todayXp = 0; todayDate = t; }
       if (xp > 0 && lastDay !== t) { dayStreak = lastDay === dayStr(-1) ? dayStreak + 1 : 1; lastDay = t; }
-      const stats = { ...d.stats };
+      const stats = isEx ? d.stats : { ...d.stats };
+      const exStats = isEx ? { ...(d.exStats || {}) } : (d.exStats || {});
       if (key) {
-        const s = { c: 0, w: 0, ...(stats[key] || {}) };
+        const tgt = isEx ? exStats : stats;
+        const s = { c: 0, w: 0, ...(tgt[key] || {}) };
         if (ok) s.c++; else s.w++;
         s.last = ok;
         if (mode === 'spell') s.spell = ok;
-        stats[key] = s;
+        tgt[key] = s;
       }
-      // Tagesverlauf für die Statistik
+      // Tagesverlauf für die Statistik (h.xp = alle XP, h.n/ok/ms/lessons = Vokabeln, h.ex = Übungen)
       const h = { xp: 0, n: 0, ok: 0, sn: 0, sok: 0, ms: 0, lessons: 0, ...((d.history || {})[t] || {}) };
       h.xp += xp;
-      if (key) {
-        h.n++; if (ok) h.ok++;
-        if (mode === 'spell') { h.sn++; if (ok) h.sok++; }
-        h.ms += Math.max(0, Math.min(dt || 0, 60000));
+      const ms = Math.max(0, Math.min(dt || 0, 60000));
+      if (isEx) {
+        const e = { xp: 0, n: 0, ok: 0, ms: 0, lessons: 0, ...(h.ex || {}) };
+        e.xp += xp;
+        if (key) { e.n++; if (ok) e.ok++; e.ms += ms; }
+        if (lessonDone) e.lessons++;
+        h.ex = e;
+      } else {
+        if (key) {
+          h.n++; if (ok) h.ok++;
+          if (mode === 'spell') { h.sn++; if (ok) h.sok++; }
+          h.ms += ms;
+        }
+        if (lessonDone) h.lessons++;
       }
-      if (lessonDone) h.lessons++;
       const wordKeys = new Set(d.units.flatMap(u => u.words.map(w => u.id + '|' + w.en)));
       h.sure = Object.keys(stats).filter(k => stats[k].spell === true && wordKeys.has(k)).length;
       const history = { ...(d.history || {}), [t]: h };
       const days = Object.keys(history).sort();
       if (days.length > 400) days.slice(0, days.length - 400).forEach(k => delete history[k]);
-      return { ...d, xp: d.xp + xp, todayXp: todayXp + xp, todayDate, dayStreak, lastDay, bestStreak: Math.max(d.bestStreak, streak || 0), stats, history };
+      return { ...d, xp: d.xp + xp, todayXp: todayXp + xp, todayDate, dayStreak, lastDay, bestStreak: Math.max(d.bestStreak, streak || 0), stats, exStats, history };
     });
   }
 
@@ -562,10 +618,20 @@ function App() {
     const { mode, dir, size } = { ...data.prefs, ...opts };
     let pick = shuffle(words);
     if (size && pick.length > size) pick = pick.slice(0, size);
-    setLesson({ id: Date.now(), words: pick, mode, dir });
+    setLesson({ id: Date.now(), kind: 'vok', words: pick, mode, dir });
     setScreen('lesson');
     window.scrollTo(0, 0);
   }
+  function startEx(items, size = 0) {
+    if (!items.length) return;
+    let pick = shuffle(items);
+    if (size && pick.length > size) pick = pick.slice(0, size);
+    setLesson({ id: Date.now(), kind: 'ex', items: pick });
+    setScreen('lesson');
+    window.scrollTo(0, 0);
+  }
+  const exStats = data.exStats || {};
+  const hardEx = EX_ITEMS.filter(it => { const s = exStats[it.key]; return s && s.w > 0 && (s.last === false || s.w >= s.c); });
 
   const selectedUnits = data.units.filter(u => data.prefs.selected.includes(u.id));
   const selectedWords = allWords.filter(w => data.prefs.selected.includes(w.unitId));
@@ -579,12 +645,20 @@ function App() {
           setPrefs={setPrefs}
           onStart={() => startLesson(selectedWords)}
           onHard={() => startLesson(hardWords, { size: 0 })}
+          hardEx={hardEx} onStartEx={startEx}
           onParent={() => setShowParent(true)}
           onStats={() => setShowStats(true)}
           onViewWords={u => setWordView(u)}
         />
       )}
-      {screen === 'lesson' && lesson && (
+      {screen === 'lesson' && lesson && lesson.kind === 'ex' && (
+        <ExLesson
+          key={lesson.id} items={lesson.items} settings={data.settings} onResult={handleResult}
+          onExit={() => { setScreen('home'); setLesson(null); }}
+          onRestart={(items) => { setLesson({ ...lesson, id: Date.now(), items: shuffle(items || lesson.items) }); window.scrollTo(0, 0); }}
+        />
+      )}
+      {screen === 'lesson' && lesson && lesson.kind !== 'ex' && (
         <Lesson
           key={lesson.id} words={lesson.words} mode={lesson.mode} dir={lesson.dir}
           allWords={allWords} settings={data.settings} onResult={handleResult}
@@ -603,7 +677,7 @@ function App() {
 /* ============================================================
    Startseite
    ============================================================ */
-function Home({ data, todayXp, dayStreak, selectedWords, hardWords, setPrefs, onStart, onHard, onParent, onStats, onViewWords }) {
+function Home({ data, todayXp, dayStreak, selectedWords, hardWords, setPrefs, onStart, onHard, onParent, onStats, onViewWords, hardEx, onStartEx }) {
   const { prefs, settings } = data;
   const level = Math.floor(data.xp / XP_PER_LEVEL) + 1;
   const goalPct = Math.min(100, Math.round(todayXp / settings.dailyGoal * 100));
@@ -646,6 +720,17 @@ function Home({ data, todayXp, dayStreak, selectedWords, hardWords, setPrefs, on
         </div>
       </div>
 
+      {EX_TOPICS.length > 0 && (
+        <div className="seg tabs">
+          {[['vok', '📚 Vokabeln'], ['ex', '✏️ Übungen']].map(([v, l]) => (
+            <button key={v} className={(prefs.tab || 'vok') === v ? 'on' : ''} onClick={() => setPrefs({ tab: v })}>{l}</button>
+          ))}
+        </div>
+      )}
+
+      {prefs.tab === 'ex' && EX_TOPICS.length > 0 ? (
+        <ExHome data={data} hardEx={hardEx} onStartEx={onStartEx} />
+      ) : (<>
       <h2 className="sec">1 · Welche Vokabeln?</h2>
       <div className="units">
         {data.units.length > 1 && (
@@ -703,6 +788,460 @@ function Home({ data, todayXp, dayStreak, selectedWords, hardWords, setPrefs, on
       </button>
       {hardWords.length > 0 && (
         <button className="btn ghost mt" onClick={onHard}>💪 Schwierige Wörter üben ({hardWords.length})</button>
+      )}
+      </>)}
+    </div>
+  );
+}
+
+/* ============================================================
+   Übungen (Grammatik, Sätze, Dialoge, Hören) – Inhalte aus uebungen.js
+   ============================================================ */
+function hashStr(s) { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); }
+const EX_TOPICS = (window.UEBUNGEN || []).map(t => ({
+  ...t, items: (t.items || []).map(it => ({ ...it, key: t.id + '|' + hashStr(JSON.stringify(it)), topicId: t.id })),
+}));
+const EX_ITEMS = EX_TOPICS.flatMap(t => t.items);
+
+// Strenge Bewertung: Groß/klein, Beistriche und Punkt/! am Ende egal – Apostroph, ? und Reihenfolge zählen
+function normEx(s) {
+  return String(s).toLowerCase().replace(/[’‘`´]/g, "'").replace(/,/g, ' ').replace(/\s+/g, ' ').trim()
+    .replace(/[.!]+$/, '').trim().replace(/\s+\?/g, '?');
+}
+const exAnswers = it => [].concat(it.answer);
+const exCorrect = (input, it) => { const x = normEx(input); return !!x && exAnswers(it).some(a => normEx(a) === x); };
+function exClosest(given, it) {
+  const g = given.toLowerCase().trim();
+  let best = exAnswers(it)[0], bd = Infinity;
+  exAnswers(it).forEach(a => { const d = lev(g, a.toLowerCase())[g.length][a.length]; if (d < bd) { bd = d; best = a; } });
+  return best;
+}
+function exHint(input, it) {
+  const inp = input.replace(/^\s+/, '').toLowerCase().replace(/[’‘`´]/g, "'");
+  let best = exAnswers(it)[0], bl = -1;
+  exAnswers(it).forEach(a => { const l = commonPrefix(inp, a.toLowerCase()); if (l > bl) { bl = l; best = a; } });
+  let len = Math.min(best.length, bl + 1);
+  while (len < best.length && best[len - 1] === ' ') len++;
+  return { value: best.slice(0, len), full: best };
+}
+const hasGap = s => typeof s === 'string' && s.includes('___');
+const fillGap = (s, v) => s.replace('___', v);
+// Ganzer richtiger Satz/Text einer Aufgabe (zum Anzeigen und Vorsprechen)
+function exSolution(it) {
+  if (it.type === 'choice') return it.text ? fillGap(it.text, it.answer) : it.answer;
+  if (it.type === 'write') return hasGap(it.prompt) ? fillGap(it.prompt, exAnswers(it)[0]) : exAnswers(it)[0];
+  if (it.type === 'order') return it.answer;
+  if (it.type === 'dialog') return it.lines.map(l => l[1]).join(' ');
+  if (it.type === 'match') return it.pairs.map(p => p[0] + ' ' + p[1]).join(' ');
+  return '';
+}
+function exShort(it) {
+  if (it.type === 'dialog') return '💬 Dialog: „' + it.lines[0][1] + ' …“';
+  if (it.type === 'match') return '🔗 Satzhälften: „' + it.pairs[0][0] + ' …“';
+  if (it.type === 'write' && it.spell) return '🔤 ' + it.spell;
+  if (it.type === 'write' && it.pic && !it.prompt) return it.pic + ' ' + exAnswers(it)[0];
+  if (it.type === 'choice' && it.say) return '🎧 ' + it.answer;
+  return exSolution(it);
+}
+const spellOut = w => w.toUpperCase().replace(/[^A-Z]/g, '').split('').join(', ');
+function exLabel(it) {
+  if (it.label) return it.label;
+  if (it.type === 'choice') return it.say ? 'Hör genau zu! Welches Wort hörst du?' : 'Wähle die richtige Form';
+  if (it.type === 'write') return it.spell ? 'Hör zu: Welches Wort wird buchstabiert?' : hasGap(it.prompt) ? 'Ergänze die Lücke' : 'Schreib auf Englisch';
+  if (it.type === 'order') return 'Bring die Wörter in die richtige Reihenfolge';
+  if (it.type === 'dialog') return 'Bring den Dialog in die richtige Reihenfolge';
+  if (it.type === 'match') return 'Verbinde die Satzhälften';
+  return '';
+}
+const exDone = (it, exStats) => (exStats[it.key] || {}).last === true;
+
+function ExHome({ data, hardEx, onStartEx }) {
+  const exStats = data.exStats || {};
+  const doneAll = EX_ITEMS.filter(it => exDone(it, exStats)).length;
+  const go = (items, size) => onStartEx(items, size);
+  const keyGo = f => e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); f(); } };
+  return (
+    <>
+      <h2 className="sec">Wähle ein Thema</h2>
+      <div className="units">
+        {EX_TOPICS.length > 1 && (
+          <div role="button" tabIndex={0} className="unit all go" onClick={() => go(EX_ITEMS, 15)} onKeyDown={keyGo(() => go(EX_ITEMS, 15))}>
+            <div className="nm">🔀 Bunt gemischt</div>
+            <div className="meta">15 Aufgaben aus allen Themen · {doneAll} von {EX_ITEMS.length} geschafft ✓</div>
+          </div>
+        )}
+        {EX_TOPICS.map(t => {
+          const done = t.items.filter(it => exDone(it, exStats)).length;
+          return (
+            <div key={t.id} role="button" tabIndex={0} className="unit go" onClick={() => go(t.items)} onKeyDown={keyGo(() => go(t.items))}>
+              <div className="em">{t.icon}</div>
+              {t.unit && <div className="tag">{t.unit}</div>}
+              <div className="nm">{t.name}</div>
+              <div className="meta">{t.desc}<br />{t.items.length} Aufgaben · {done} geschafft ✓</div>
+              <div className="bar thin"><i style={{ width: (t.items.length ? done / t.items.length * 100 : 0) + '%' }} /></div>
+            </div>
+          );
+        })}
+      </div>
+      {hardEx.length > 0 && (
+        <button className="btn ghost start" onClick={() => go(hardEx)}>💪 Knifflige Aufgaben üben ({hardEx.length})</button>
+      )}
+    </>
+  );
+}
+
+function GapText({ text, fill, state }) {
+  if (!hasGap(text)) return text;
+  const [a, b] = text.split('___');
+  return <>{a}<span className={'gap' + (fill ? ' filled ' + (state || '') : '')}>{fill || ' '}</span>{b}</>;
+}
+
+// Neue Frage: Antwortmöglichkeiten / Kärtchen mischen
+function makeExQ(it) {
+  const q = { it, hints: 0 };
+  const mix = arr => { let s = shuffle(arr); for (let i = 0; i < 10 && arr.length > 1 && s.every((x, j) => x === arr[j]); i++) s = shuffle(arr); return s; };
+  if (it.type === 'choice') q.opts = it.say ? it.options.slice() : shuffle(it.options);
+  if (it.type === 'order') { q.words = it.answer.split(/\s+/); q.tiles = mix(q.words.map((_, i) => i)); }
+  if (it.type === 'dialog') q.lines = mix(it.lines.map((_, i) => i));
+  if (it.type === 'match') { q.left = shuffle(it.pairs.map((_, i) => i)); q.right = mix(it.pairs.map((_, i) => i)); }
+  return q;
+}
+
+function ChoiceQ({ q, phase, picked, onSubmit }) {
+  const it = q.it, n = q.opts.length;
+  return (
+    <div className={'opts center' + (n === 2 ? ' two' : n === 3 ? ' three' : '')}>
+      {q.opts.map((o, i) => {
+        let cls = 'opt';
+        if (phase === 'feedback') cls += o === it.answer ? ' right' : o === picked ? ' wrong' : ' dim';
+        return <button key={i} className={cls} disabled={phase !== 'question'} onClick={() => onSubmit({ ok: o === it.answer, given: o })}>{o}</button>;
+      })}
+    </div>
+  );
+}
+
+function WriteQ({ q, phase, fb, onSubmit, onHint }) {
+  const it = q.it;
+  const [input, setInput] = useState('');
+  const ref = useRef(null);
+  useEffect(() => { if (phase === 'question' && ref.current) { try { ref.current.focus({ preventScroll: true }); } catch (e) {} } }, [phase]);
+  const apos = exAnswers(it).some(a => /'/.test(a));
+  function hint() {
+    if (phase !== 'question') return;
+    const { value, full } = exHint(input, it);
+    if (value.toLowerCase() === input.trim().toLowerCase() && value.length >= full.length) return;
+    setInput(value); onHint();
+    if (ref.current) { try { ref.current.focus({ preventScroll: true }); } catch (e) {} }
+  }
+  const submit = () => { if (phase === 'question' && input.trim()) onSubmit({ ok: exCorrect(input, it), given: input.trim(), hints: q.hints }); };
+  return (
+    <div>
+      <input
+        ref={ref}
+        className={'answer' + (fb ? (fb.ok ? ' ok' : ' bad') : '')}
+        value={input} readOnly={phase !== 'question'}
+        onChange={e => setInput(e.target.value)}
+        onKeyDown={e => { if (e.key === 'Enter' && phase === 'question') { e.preventDefault(); e.stopPropagation(); submit(); } }}
+        placeholder={hasGap(it.prompt) ? 'Lücke ausfüllen …' : 'auf Englisch tippen …'}
+        autoCapitalize="off" autoCorrect="off" autoComplete="off" spellCheck={false}
+        enterKeyHint={phase === 'question' ? 'done' : 'next'} inputMode="text" lang="en-GB" aria-label="Antwort"
+      />
+      {phase === 'question' && (
+        <>
+          <div className="row2">
+            <button className="hintbtn" onClick={hint} onMouseDown={e => e.preventDefault()}>💡 Tipp</button>
+            <button className="btn" disabled={!input.trim()} onClick={submit} onMouseDown={e => e.preventDefault()}>Prüfen</button>
+          </div>
+          <div className="hintnote">
+            {q.hints > 0 ? `${q.hints} Tipp${q.hints > 1 ? 's' : ''} benutzt (−${q.hints * 2} XP)` : apos ? 'Achtung: Der Apostroph ( \' ) zählt!' : 'Groß-/Kleinschreibung ist egal.'}
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+function OrderQ({ q, phase, fb, onSubmit }) {
+  const [chosen, setChosen] = useState([]);
+  const all = chosen.length === q.tiles.length;
+  const text = chosen.map(i => q.words[i]).join(' ');
+  const off = phase !== 'question';
+  return (
+    <div>
+      <div className={'build' + (fb ? (fb.ok ? ' ok' : ' bad') : '')}>
+        {chosen.length === 0 && <span className="ph">Tippe die Wörter der Reihe nach an …</span>}
+        {chosen.map((i, k) => <button key={k} className="tile" disabled={off} onClick={() => setChosen(chosen.filter((_, j) => j !== k))}>{q.words[i]}</button>)}
+      </div>
+      <div className="tiles">
+        {q.tiles.map(i => <button key={i} className={'tile' + (chosen.includes(i) ? ' gone' : '')} disabled={off || chosen.includes(i)} onClick={() => setChosen([...chosen, i])}>{q.words[i]}</button>)}
+      </div>
+      {!off && <button className="btn" disabled={!all} onClick={() => onSubmit({ ok: normEx(text) === normEx(q.it.answer), given: text })}>Prüfen</button>}
+    </div>
+  );
+}
+
+function DialogQ({ q, phase, fb, onSubmit }) {
+  const it = q.it;
+  const [chosen, setChosen] = useState([]);
+  const off = phase !== 'question';
+  const Line = ({ i, no }) => <><span className="no">{no}</span><span className="who">{it.lines[i][0]}</span><span>{it.lines[i][1]}</span></>;
+  return (
+    <div>
+      <div className={'build' + (fb ? (fb.ok ? ' ok' : ' bad') : '')} style={{ display: 'grid' }}>
+        {chosen.length === 0 && <span className="ph">Welcher Satz kommt zuerst? Tippe die Sätze der Reihe nach an …</span>}
+        {chosen.map((i, k) => <button key={k} className="dline placed" disabled={off} onClick={() => setChosen(chosen.slice(0, k))}><Line i={i} no={k + 1} /></button>)}
+      </div>
+      <div className="dlines">
+        {q.lines.map(i => !chosen.includes(i) && <button key={i} className="dline" disabled={off} onClick={() => setChosen([...chosen, i])}><span className="who">{it.lines[i][0]}</span><span>{it.lines[i][1]}</span></button>)}
+      </div>
+      {!off && <button className="btn" disabled={chosen.length !== it.lines.length} onClick={() => onSubmit({ ok: chosen.every((x, k) => x === k), given: chosen })}>Prüfen</button>}
+    </div>
+  );
+}
+
+function MatchQ({ q, phase, onSubmit }) {
+  const it = q.it;
+  const [selL, setSelL] = useState(null);
+  const [selR, setSelR] = useState(null);
+  const [done, setDone] = useState([]); // Paar-Indizes, die schon verbunden sind
+  const [wrong, setWrong] = useState(null);
+  const [mistakes, setMistakes] = useState(0);
+  const off = phase !== 'question';
+  function pick(side, i) {
+    if (off || done.includes(i) || wrong) return;
+    const l = side === 'l' ? i : selL, r = side === 'r' ? i : selR;
+    if (l == null || r == null) { side === 'l' ? setSelL(i) : setSelR(i); return; }
+    setSelL(null); setSelR(null);
+    if (l === r) {
+      const nd = [...done, l];
+      setDone(nd);
+      if (nd.length === it.pairs.length) setTimeout(() => onSubmit({ ok: mistakes === 0, mistakes }), 350);
+    } else {
+      setMistakes(m => m + 1);
+      setWrong({ l, r });
+      setTimeout(() => setWrong(null), 600);
+    }
+  }
+  const cls = (side, i) => 'mitem' + (done.includes(i) ? ' done' : (wrong && wrong[side] === i) ? ' wrong' : (side === 'l' ? selL : selR) === i ? ' sel' : '');
+  const no = i => done.includes(i) ? <span className="pn">{done.indexOf(i) + 1}</span> : null;
+  return (
+    <div>
+      <div className="match">
+        <div className="col">{q.left.map(i => <button key={i} className={cls('l', i)} disabled={off} onClick={() => pick('l', i)}>{it.pairs[i][0]}{no(i)}</button>)}</div>
+        <div className="col">{q.right.map(i => <button key={i} className={cls('r', i)} disabled={off} onClick={() => pick('r', i)}>{it.pairs[i][1]}{no(i)}</button>)}</div>
+      </div>
+      {!off && <div className="hintnote">{mistakes > 0 ? `${mistakes} Fehlversuch${mistakes > 1 ? 'e' : ''}` : 'Tippe links einen Satz an und dann rechts die passende Antwort.'}</div>}
+    </div>
+  );
+}
+
+function ExLesson({ items, settings, onResult, onExit, onRestart }) {
+  const total = items.length;
+  const [g, setG] = useState(() => {
+    const [first, ...rest] = items;
+    return { queue: rest, wrong: [], done: {}, round: 1, phase: 'question', q: makeExQ(first), qn: 0, fb: null,
+      streak: 0, best: 0, xp: 0, first: {}, problems: {} };
+  });
+  const [streakPop, setStreakPop] = useState(0);
+  const fbRef = useRef(null);
+  const fbTime = useRef(0);
+  const qStart = useRef(Date.now());
+  useEffect(() => { if (g.phase === 'question') qStart.current = Date.now(); }, [g.q, g.phase]);
+  useEffect(() => { if (g.fb && fbRef.current) fbRef.current.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, [g.fb]);
+
+  const q = g.q, it = q && q.it;
+  const doneCount = Object.keys(g.done).length;
+  const pct = Math.round(doneCount / total * 100);
+  const audio = it && (it.say ? it.say : it.spell ? spellOut(it.spell) : null);
+  const playAudio = () => audio && speak(audio, it.spell ? { ...settings, rate: Math.min(settings.rate || 0.85, 0.75) } : settings);
+  // Hör-Aufgaben: automatisch vorsprechen
+  useEffect(() => {
+    if (g.phase !== 'question' || !audio) return;
+    const t = setTimeout(playAudio, 350);
+    return () => clearTimeout(t);
+  }, [g.qn, g.phase]);
+
+  function submit(res) {
+    if (g.phase !== 'question') return;
+    const key = it.key;
+    const hints = res.hints || 0;
+    let target = null, marks = null;
+    if (it.type === 'write' && !res.ok) {
+      target = exClosest(res.given, it);
+      // fehlender Punkt am Ende zählt nicht als Fehler – also auch nicht markieren
+      const core = /[.!]$/.test(res.given.trim()) ? target : target.replace(/[.!]+$/, '');
+      marks = diffMarks(res.given.replace(/[’‘`´]/g, "'"), core);
+      marks.marks = marks.marks.concat(Array(target.length - core.length).fill(false));
+    }
+    const len = it.type === 'write' ? String(exAnswers(it)[0]).replace(/\s/g, '').length : 0;
+    const helped = res.ok && it.type === 'write' && hints > 0 && hints >= Math.ceil(len / 2);
+    const clean = res.ok && !helped;
+    let xp = 0, bonus = 0;
+    if (res.ok) xp = Math.max(1, (it.type === 'choice' ? 5 : 10) - 2 * hints);
+    const streak = clean ? g.streak + 1 : res.ok ? g.streak : 0;
+    if (clean && streak % 5 === 0) bonus = 5;
+    xp += bonus;
+
+    blip(res.ok ? 'ok' : 'bad', settings);
+    if (res.ok && it.type !== 'dialog' && it.type !== 'match' && !it.spell) speak(exSolution(it), settings);
+    if (clean) setStreakPop(p => p + 1);
+    onResult({ key, ok: clean, xp, mode: 'ex', src: 'ex', streak, dt: Date.now() - qStart.current });
+
+    const done = clean ? { ...g.done, [key]: true } : g.done;
+    const wrong = !clean && !g.wrong.some(w => w.key === key) ? [...g.wrong, it] : g.wrong;
+    const first = key in g.first ? g.first : { ...g.first, [key]: clean };
+    const problems = !clean ? { ...g.problems, [key]: it } : g.problems;
+    fbTime.current = Date.now();
+    setG({ ...g, phase: 'feedback', done, wrong, first, problems, streak, best: Math.max(g.best, streak), xp: g.xp + xp,
+      fb: { ...res, ok: res.ok, helped, target, marks, xp, bonus, praise: PRAISE[Math.floor(Math.random() * PRAISE.length)] } });
+  }
+
+  function next() {
+    if (g.phase !== 'feedback') return;
+    if (g.queue.length) {
+      const [w, ...rest] = g.queue;
+      setG({ ...g, queue: rest, q: makeExQ(w), qn: g.qn + 1, phase: 'question', fb: null });
+    } else if (g.wrong.length) {
+      let nq = shuffle(g.wrong);
+      if (nq.length > 1 && nq[0].key === it.key) nq = [...nq.slice(1), nq[0]];
+      setG({ ...g, queue: nq, wrong: [], round: g.round + 1, phase: 'break', fb: null });
+    } else {
+      onResult({ key: null, ok: true, xp: 10, mode: 'ex', src: 'ex', streak: g.best, lessonDone: true });
+      blip('win', settings);
+      setG({ ...g, xp: g.xp + 10, phase: 'end', fb: null });
+    }
+  }
+  function startRound() {
+    const [w, ...rest] = g.queue;
+    setG({ ...g, queue: rest, q: makeExQ(w), qn: g.qn + 1, phase: 'question' });
+  }
+
+  // Tastatur: 1-3 für Auswahl, Enter für Weiter
+  useEffect(() => {
+    const h = e => {
+      if (e.target && e.target.tagName === 'INPUT' && g.phase === 'question') return;
+      if (g.phase === 'feedback' && e.key === 'Enter') {
+        if (Date.now() - fbTime.current < 350) return;
+        e.preventDefault(); next();
+      } else if (g.phase === 'question' && it.type === 'choice' && /^[1-9]$/.test(e.key) && q.opts[+e.key - 1]) {
+        const o = q.opts[+e.key - 1]; submit({ ok: o === it.answer, given: o });
+      } else if (g.phase === 'break' && e.key === 'Enter') { e.preventDefault(); startRound(); }
+    };
+    window.addEventListener('keydown', h);
+    return () => window.removeEventListener('keydown', h);
+  });
+
+  if (g.phase === 'break') {
+    return (
+      <div className="wrap center">
+        <div className="big-em">🔁</div>
+        <h1>Fehler-Runde!</h1>
+        <p>{g.queue.length === 1 ? 'Eine Aufgabe kommt' : `${g.queue.length} Aufgaben kommen`} nochmal dran. Jetzt klappt's bestimmt! 💪</p>
+        <div className="card wlist" style={{ marginBottom: 22 }}>
+          {g.queue.map(w => <div className="wrow" key={w.key}><span className="en">{exShort(w)}</span></div>)}
+        </div>
+        <button className="btn" onClick={startRound}>Weiter üben</button>
+      </div>
+    );
+  }
+
+  if (g.phase === 'end') {
+    const firstOk = Object.values(g.first).filter(Boolean).length;
+    const acc = Math.round(firstOk / total * 100);
+    const probs = Object.values(g.problems);
+    const msg = acc === 100 ? 'Perfekt! Alles beim ersten Versuch! 🤩' : acc >= 80 ? 'Super gemacht! Fast fehlerfrei.' : acc >= 50 ? 'Gut gekämpft – jetzt sitzt alles!' : 'Dranbleiben lohnt sich – nochmal üben macht dich sicher!';
+    return (
+      <div className="wrap center" style={{ paddingTop: '5vh' }}>
+        <Confetti />
+        <div className="big-em">🏆</div>
+        <h1>Übung geschafft!</h1>
+        <p>{msg}</p>
+        <div className="endstats">
+          <div className="es y"><b>+{g.xp}</b><span>XP</span></div>
+          <div className="es g"><b>{acc}%</b><span>auf Anhieb</span></div>
+          <div className="es o"><b>🔥 {g.best}</b><span>beste Serie</span></div>
+        </div>
+        {probs.length > 0 && (
+          <div className="card wlist" style={{ marginBottom: 18 }}>
+            <h3 style={{ margin: '0 0 6px', fontSize: 16 }}>Diese Aufgaben waren knifflig:</h3>
+            {probs.map(w => <div className="wrow" key={w.key}><span className="en">{exShort(w)}</span></div>)}
+          </div>
+        )}
+        {probs.length > 0 && <button className="btn yellow" onClick={() => onRestart(probs)}>💪 Nur die kniffligen nochmal</button>}
+        <button className="btn mt" onClick={() => onRestart()}>Nochmal üben</button>
+        <button className="btn ghost mt" onClick={onExit}>Fertig</button>
+      </div>
+    );
+  }
+
+  const fb = g.fb;
+  const qKey = g.qn;
+  const gapFill = fb && fb.ok ? (it.type === 'choice' ? it.answer : it.type === 'write' ? exClosest(fb.given || '', it) : null) : null;
+  const sayAfter = exSolution(it);
+
+  return (
+    <div className="wrap">
+      <div className="lbar">
+        <button className="close" aria-label="Übung beenden" onClick={() => { if (doneCount === 0 || confirm('Übung wirklich beenden? Deine XP bleiben gespeichert.')) onExit(); }}><IconX /></button>
+        <div className="bar"><i style={{ width: pct + '%' }} /></div>
+        <div key={streakPop} className={'streak' + (g.streak ? ' pop' : ' cold')}>🔥 {g.streak}</div>
+      </div>
+
+      {g.round > 1 && <div className="pill">🔁 Fehler-Runde {g.round - 1}</div>}
+
+      <div className="card qcard">
+        <div className="qlabel">{exLabel(it)}</div>
+        {it.pic && <div className="qpic">{it.pic}</div>}
+        {it.type === 'choice' && it.text && <div className="qtext"><GapText text={it.text} fill={gapFill} state="ok" /></div>}
+        {it.type === 'write' && it.prompt && (
+          hasGap(it.prompt)
+            ? <div className="qtext"><GapText text={it.prompt} fill={gapFill} state="ok" /></div>
+            : <div className="qtext">{it.prompt}</div>
+        )}
+        {audio && <button className="listen" onClick={playAudio}><IconSpeaker /> {it.spell ? 'Nochmal buchstabieren' : 'Nochmal anhören'}</button>}
+      </div>
+
+      {it.type === 'choice' && <ChoiceQ key={qKey} q={q} phase={g.phase} picked={fb && fb.given} onSubmit={submit} />}
+      {it.type === 'write' && <WriteQ key={qKey} q={q} phase={g.phase} fb={fb} onSubmit={submit} onHint={() => setG(s => ({ ...s, q: { ...s.q, hints: s.q.hints + 1 } }))} />}
+      {it.type === 'order' && <OrderQ key={qKey} q={q} phase={g.phase} fb={fb} onSubmit={submit} />}
+      {it.type === 'dialog' && <DialogQ key={qKey} q={q} phase={g.phase} fb={fb} onSubmit={submit} />}
+      {it.type === 'match' && <MatchQ key={qKey} q={q} phase={g.phase} onSubmit={submit} />}
+
+      {fb && (
+        <div ref={fbRef} className={'fb ' + (fb.ok ? (fb.helped ? 'help' : 'ok') : 'bad')}>
+          <div className="head">
+            <div className="title">
+              {fb.ok ? (fb.helped ? 'Mit Hilfe geschafft 👍' : fb.praise)
+                : it.type === 'match' ? 'Geschafft – aber mit Fehlversuchen 🤏'
+                : (fb.marks && fb.marks.dist === 1 ? 'Knapp daneben! 🤏' : 'Nicht ganz … 🙈')}
+            </div>
+            {fb.xp > 0 && <div className="xp">+{fb.xp} XP</div>}
+          </div>
+          {fb.bonus > 0 && <div className="line">🔥 {g.streak}er-Serie! +{fb.bonus} Bonus-XP</div>}
+          {fb.helped && <div className="line">Viele Tipps gebraucht – diese Aufgabe kommt am Ende nochmal.</div>}
+          {!fb.ok && it.type === 'write' && (
+            <>
+              <div className="line"><small>Deine Antwort: </small><span className="given">{fb.given}</span></div>
+              <div className="line"><small>So schreibt man's:</small></div>
+              <div className="sol">{fb.target.split('').map((c, i) => <span key={i} className={fb.marks.marks[i] ? 'm' : ''}>{c}</span>)}</div>
+              {hasGap(it.prompt) && <div className="line"><small>Ganzer Satz: </small>{fillGap(it.prompt, fb.target)}</div>}
+            </>
+          )}
+          {!fb.ok && it.type === 'choice' && <div className="line"><small>Richtig ist: </small><b>{it.answer}</b>{it.text ? <> <small>→</small> {sayAfter}</> : null}</div>}
+          {!fb.ok && it.type === 'order' && <><div className="line"><small>Richtig ist:</small></div><div className="solline">{it.answer}</div></>}
+          {!fb.ok && it.type === 'dialog' && (
+            <><div className="line"><small>Richtige Reihenfolge:</small></div>
+              {it.lines.map((l, i) => <div className="line" key={i}>{i + 1}. <b>{l[0]}:</b> {l[1]}</div>)}</>
+          )}
+          {!fb.ok && it.type === 'match' && <div className="line">{fb.mistakes} Fehlversuch{fb.mistakes > 1 ? 'e' : ''}</div>}
+          {!fb.ok && <div className="line"><small>Kommt am Ende nochmal dran 🔁</small></div>}
+          {fb.ok && it.type === 'write' && !hasGap(it.prompt) && exAnswers(it)[0] !== fb.given && <div className="line"><b>{exAnswers(it)[0]}</b></div>}
+          {it.de && <div className="line"><small>Auf Deutsch: </small>{it.de}</div>}
+          <div className="actions">
+            {it.type !== 'match' && <button className="listen" onClick={() => speak(it.type === 'dialog' ? it.lines.map(l => l[1]).join(' ') : sayAfter, settings)} aria-label="Anhören"><IconSpeaker /></button>}
+            <button className={'btn' + (fb.ok ? '' : ' red')} onClick={next}>Weiter</button>
+          </div>
+        </div>
       )}
     </div>
   );
@@ -1037,7 +1576,7 @@ function niceMax(v) {
   return 10 * p;
 }
 
-function TrendChart({ days, metric, goal }) {
+function TrendChart({ days, metric, goal, noun }) {
   const ref = useRef(null);
   const [w, setW] = useState(600);
   const [hover, setHover] = useState(null);
@@ -1115,20 +1654,38 @@ function TrendChart({ days, metric, goal }) {
         <div className="tip" style={{ left: Math.min(Math.max(x(hover), 70), w - 70) }}>
           <b>{fmtDay(days[hover].date, true)}</b>
           <span><i style={{ background: metric.color }} />{hv == null ? 'nicht geübt' : metric.fmt(hv)}</span>
-          {days[hover].h && metric.id !== 'n' && <small>{days[hover].h.n} Vokabeln geübt</small>}
+          {days[hover].h && metric.id !== 'n' && <small>{days[hover].h.n} {noun || 'Vokabeln'} geübt</small>}
         </div>
       )}
     </div>
   );
 }
 
+// Tageswerte je nach Ansicht: alles zusammen, nur Vokabeln oder nur Übungen
+function dayView(h, src) {
+  if (!h) return null;
+  const e = { xp: 0, n: 0, ok: 0, ms: 0, lessons: 0, ...(h.ex || {}) };
+  if (src === 'ex') return { ...e, sure: null };
+  if (src === 'vok') return { xp: h.xp - e.xp, n: h.n, ok: h.ok, ms: h.ms, lessons: h.lessons || 0, sure: h.sure };
+  return { xp: h.xp, n: h.n + e.n, ok: h.ok + e.ok, ms: h.ms + e.ms, lessons: (h.lessons || 0) + e.lessons, sure: h.sure };
+}
+const SRC_NOUN = { all: 'Fragen', vok: 'Vokabeln', ex: 'Aufgaben' };
+
 function Stats({ data, allWords, onClose }) {
   const [range, setRange] = useState(7);
   const [mid, setMid] = useState('xp');
+  const [src, setSrc] = useState('all');
   const history = data.history || {};
-  const metric = METRICS.find(m => m.id === mid);
+  const noun = SRC_NOUN[src];
+  const metrics = METRICS.filter(m => !(src === 'ex' && m.id === 'sure')).map(m => m.id === 'n' ? { ...m, fmt: v => v + ' ' + noun } : m);
+  const metric = metrics.find(m => m.id === mid) || metrics[0];
+  const exStats = data.exStats || {};
+  const exDoneN = EX_ITEMS.filter(it => exDone(it, exStats)).length;
+  const hardEx = EX_ITEMS.map(it => ({ it, s: exStats[it.key] })).filter(x => x.s && x.s.w > 0)
+    .sort((a, b) => (b.s.w - b.s.c * 0.5) - (a.s.w - a.s.c * 0.5)).slice(0, 8);
+  const showVok = src !== 'ex', showEx = src !== 'vok' && EX_TOPICS.length > 0;
 
-  const mkDays = (from, count) => Array.from({ length: count }, (_, i) => { const date = dayStr(from + i); return { date, h: history[date] || null }; });
+  const mkDays = (from, count) => Array.from({ length: count }, (_, i) => { const date = dayStr(from + i); return { date, h: dayView(history[date], src) }; });
   const days = mkDays(-(range - 1), range);
   const prev = mkDays(-(2 * range - 1), range);
   const sum = (ds, f) => ds.reduce((s, d) => s + (d.h ? f(d.h) : 0), 0);
@@ -1157,6 +1714,13 @@ function Stats({ data, allWords, onClose }) {
           <button className="icon-btn" aria-label="Schließen" onClick={onClose}><IconX /></button>
         </div>
 
+        {EX_TOPICS.length > 0 && (
+          <div className="seg" style={{ marginBottom: 10 }}>
+            {[['all', '🌟 Alles'], ['vok', '📚 Vokabeln'], ['ex', '✏️ Übungen']].map(([v, l]) => (
+              <button key={v} className={src === v ? 'on' : ''} onClick={() => setSrc(v)}>{l}</button>
+            ))}
+          </div>
+        )}
         <div className="seg" style={{ marginBottom: 14 }}>
           {[[7, 'Letzte 7 Tage'], [30, 'Letzte 30 Tage']].map(([v, l]) => (
             <button key={v} className={range === v ? 'on' : ''} onClick={() => setRange(v)}>{l}</button>
@@ -1174,28 +1738,61 @@ function Stats({ data, allWords, onClose }) {
             <div className="kpis">
               <div className="kpi"><span>⚡ XP</span><b>{cur.xp}</b>{delta(cur.xp, old.xp, '')}</div>
               <div className="kpi"><span>✅ Trefferquote</span><b>{acc == null ? '–' : acc + ' %'}</b>{delta(acc, oldAcc, ' %')}</div>
-              <div className="kpi"><span>📚 Vokabeln geübt</span><b>{cur.n}</b>{delta(cur.n, old.n, '')}</div>
+              <div className="kpi"><span>{src === 'ex' ? '✏️' : '📚'} {noun} geübt</span><b>{cur.n}</b>{delta(cur.n, old.n, '')}</div>
               <div className="kpi"><span>⏱️ Lernzeit</span><b>{fmtMin(cur.ms)}</b><span className="delta">{cur.act} von {range} Tagen geübt · {cur.les} Lektionen</span></div>
             </div>
 
             <div className="card">
               <h3>Verlauf pro Tag</h3>
               <div className="chips">
-                {METRICS.map(m => (
+                {metrics.map(m => (
                   <button key={m.id} className={'chip' + (mid === m.id ? ' on' : '')} onClick={() => setMid(m.id)}>
                     <i style={{ background: m.color }} />{m.label}
                   </button>
                 ))}
               </div>
-              <TrendChart key={range + mid} days={days} metric={metric} goal={data.settings.dailyGoal} />
+              <TrendChart key={range + metric.id + src} days={days} metric={metric} goal={src === 'all' ? data.settings.dailyGoal : null} noun={noun} />
               <p className="help" style={{ margin: '6px 0 0', fontSize: 12 }}>
-                {mid === 'sure' ? '„Sicher" = Wort zuletzt im Schularbeits-Training richtig geschrieben. ' : ''}
+                {metric.id === 'sure' ? '„Sicher" = Wort zuletzt im Schularbeits-Training richtig geschrieben. ' : ''}
+                {src !== 'all' && metric.id === 'xp' ? 'Die Tagesziel-Linie gibt es in der Ansicht „Alles“ (Vokabeln und Übungen zählen gemeinsam). ' : ''}
                 Tippe auf einen Tag für Details.
               </p>
             </div>
           </>
         )}
 
+        {showEx && (
+          <div className="card">
+            <h3>Fortschritt Übungen <small className="muted">· {exDoneN} von {EX_ITEMS.length} Aufgaben geschafft</small></h3>
+            {EX_TOPICS.map(t => {
+              const n = t.items.length, s = t.items.filter(it => exDone(it, exStats)).length;
+              const tried = t.items.filter(it => exStats[it.key]).length;
+              return (
+                <div className="setrow" key={t.id}>
+                  <div className="sn">{t.icon} {t.name}</div>
+                  <div className="bar thin"><i style={{ width: (n ? s / n * 100 : 0) + '%' }} /></div>
+                  <div className="sv">{s}/{n}<small>{tried < n ? ` · ${n - tried} neu` : ''}</small></div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        {showEx && hardEx.length > 0 && (
+          <div className="card">
+            <h3>Die kniffligsten Aufgaben</h3>
+            <div className="wlist">
+              {hardEx.map(({ it, s }) => (
+                <div className="wrow" key={it.key}>
+                  <span className="en">{exShort(it)}</span>
+                  <span className="cnt">{s.w}× ✗ · {s.c}× ✓</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {showVok && <>
         <div className="card">
           <h3>Fortschritt pro Set <small className="muted">· {sureNow} von {allWords.length} Wörtern sicher</small></h3>
           {data.units.map(u => {
@@ -1225,6 +1822,7 @@ function Stats({ data, allWords, onClose }) {
             </div>
           </div>
         )}
+        </>}
 
         {tableDays.length > 0 && (
           <div className="card">
@@ -1420,8 +2018,8 @@ function ParentMenu({ data, setData, onClose, notify }) {
               </div>
               <input ref={fileRef} type="file" accept=".json,application/json" style={{ display: 'none' }} onChange={e => { if (e.target.files[0]) importBackup(e.target.files[0]); e.target.value = ''; }} />
               <button className="btn red small mt" onClick={() => {
-                if (confirm('XP, Serien und Lern-Statistik wirklich auf 0 setzen? Die Vokabel-Sets bleiben erhalten.'))
-                  setData(d => ({ ...d, xp: 0, bestStreak: 0, dayStreak: 0, lastDay: null, todayXp: 0, todayDate: null, stats: {}, history: {} }));
+                if (confirm('XP, Serien, Lern-Statistik und Übungs-Fortschritt wirklich auf 0 setzen? Die Vokabel-Sets bleiben erhalten.'))
+                  setData(d => ({ ...d, xp: 0, bestStreak: 0, dayStreak: 0, lastDay: null, todayXp: 0, todayDate: null, stats: {}, exStats: {}, history: {} }));
               }}>Fortschritt zurücksetzen</button>
             </div>
           </>

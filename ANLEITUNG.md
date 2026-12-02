@@ -26,6 +26,7 @@ Nach ca. 1 Minute ist die neue Version online. Das iPad übernimmt die neuen Vok
 ```
 index.html            ← die App (React-Komponente <App/>)
 vokabeln.js           ← Vokabeln, automatisch erzeugt aus Vokabel.xlsx
+uebungen.js           ← Übungen (Grammatik, Sätze, Dialoge, Hören)
 sw.js                 ← Offline-Speicher
 manifest.webmanifest  ← App-Name & Icon für den Home-Bildschirm
 icon-180.png, icon-512.png
@@ -41,16 +42,34 @@ In der App: **Zahnrad ⚙️ → „+ Neues Set einfügen"**.
 - Optionale Teile in Klammern: `to be (good) at - gut sein in`
 - Zwei Spalten aus Excel kopieren und einfügen funktioniert auch.
 
+## Übungen ✏️
+Oben auf der Startseite umschalten zwischen **📚 Vokabeln** und **✏️ Übungen**. Unter „Übungen" gibt es Themen-Karten (z. B. „be: am / is / are", „Kurzformen", „Sätze & Dialoge") – antippen und los. „🔀 Bunt gemischt" nimmt 15 Aufgaben aus allen Themen.
+
+Aufgaben-Arten: richtige Form antippen · Lücke/Satz selbst tippen · Wörter in die richtige Reihenfolge bringen · Dialog ordnen · Satzhälften verbinden · Hör-Aufgaben (Wort hören, Buchstabieren verstehen).
+
+**Strenge Bewertung beim Tippen:** Groß-/Kleinschreibung, Beistriche und der Punkt am Satzende sind egal – **Apostroph (I'm, he's …), Fragezeichen und Wortreihenfolge zählen** wie bei der Schularbeit.
+
+| | Punkte |
+|---|---|
+| Richtig angetippt | +5 XP |
+| Richtig getippt / geordnet / verbunden | +10 XP (−2 XP pro Tipp) |
+| Übung geschafft | +10 XP |
+
+XP aus Übungen und Vokabeln zählen **gemeinsam** für Tagesziel, Serie und Level. Falsche Aufgaben kommen in der Fehler-Runde wieder; beim Verbinden zählt die Aufgabe nur ohne Fehlversuch als richtig.
+
+Die Übungen stehen in `uebungen.js` (Aufbau ist oben in der Datei beschrieben). Neue Übungen: Screenshots aus dem Arbeitsbuch an Claude schicken.
+
 ## Britische Aussprache
 Die App nutzt die Stimmen des iPads. Falls die Aussprache amerikanisch klingt:
 **Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen → Englisch → Englisch (UK)** → z. B. „Daniel" oder „Kate" laden. Im Zahnrad-Menü der App lässt sich die Stimme dann auswählen und testen.
 
 ## Statistik 📊
-Das Balken-Symbol oben rechts (neben dem Zahnrad) öffnet die Statistik – wahlweise für die letzten 7 oder 30 Tage:
+Das Balken-Symbol oben rechts (neben dem Zahnrad) öffnet die Statistik – wahlweise für die letzten 7 oder 30 Tage und als **🌟 Alles**, **📚 nur Vokabeln** oder **✏️ nur Übungen**:
 - **Kennzahlen:** XP, Trefferquote, geübte Vokabeln, Lernzeit, Lerntage und Lektionen – mit Vergleich zum Zeitraum davor (▲/▼).
 - **Verlauf pro Tag:** umschaltbar zwischen XP (mit Tagesziel-Linie), Geübt, Treffer %, Minuten und Sichere Wörter. Antippen eines Tages zeigt die Details.
 - **Fortschritt pro Set:** wie viele Wörter je Set schon sicher sitzen und wie viele noch nie geübt wurden.
-- **Die kniffligsten Wörter** und eine **Tagesübersicht** als Tabelle.
+- **Fortschritt Übungen:** wie viele Aufgaben je Thema zuletzt richtig gelöst wurden.
+- **Die kniffligsten Wörter / Aufgaben** und eine **Tagesübersicht** als Tabelle.
 
 Lernzeit = aktive Zeit pro Frage (höchstens 1 Minute pro Frage, damit Pausen nicht mitzählen). Die Statistik beginnt mit dem Tag dieses Updates.
 
