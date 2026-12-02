@@ -59,6 +59,9 @@ XP aus Übungen und Vokabeln zählen **gemeinsam** für Tagesziel, Serie und Lev
 
 Die Übungen stehen in `uebungen.js` (Aufbau ist oben in der Datei beschrieben). Neue Übungen: Screenshots aus dem Arbeitsbuch an Claude schicken.
 
+## Kein Ton?
+Ist das iPhone/iPad **stumm geschaltet** (Schalter an der Seite bzw. Aktionstaste/Kontrollzentrum), bleiben Ansagen, Buchstabieren und Effekt-Töne still – **lauter drehen hilft dann nicht**. Stummschaltung aufheben, dann funktioniert es.
+
 ## Britische Aussprache
 Die App nutzt die Stimmen des iPads. Falls die Aussprache amerikanisch klingt:
 **Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen → Englisch → Englisch (UK)** → z. B. „Daniel" oder „Kate" laden. Im Zahnrad-Menü der App lässt sich die Stimme dann auswählen und testen.
