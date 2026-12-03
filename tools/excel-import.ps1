@@ -17,6 +17,8 @@ $SetNames = [ordered]@{
   'school subject' = 'Wörter-Mix 2'
   'dining room'    = 'Zimmer im Haus'
   'sad'            = 'Gefühle & mehr'
+  'behind'         = 'Wo ist was?'
+  'fish'           = 'Haustiere'
 }
 # Korrekturen: gelten nur, solange in der Excel-Datei noch genau der alte Wert steht
 $Fixes = @(
