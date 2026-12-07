@@ -1,4 +1,18 @@
-# Vokabel-Boost – Anleitung
+# Lern-Boost – Anleitung
+(früher „Vokabel-Boost“ – Adresse, Fortschritt und XP sind gleich geblieben)
+
+## Fächer 🇬🇧 📖 🌿
+Oben auf der Startseite wählt man das Fach: **Englisch** (Vokabeln & Übungen wie bisher), **Deutsch** oder **Biologie**. Die App merkt sich das zuletzt gewählte Fach.
+XP, 🔥-Serie, Tagesziel und Level gelten **für alle Fächer gemeinsam**.
+
+- **Deutsch:** Wortarten, Groß oder klein?, das oder dass?, Zeitformen, die 4 Fälle, Richtig schreiben (mit Hör-Diktat).
+  Beim Tippen **zählt Groß-/Kleinschreibung** – falsche Buchstaben werden orange markiert.
+- **Biologie:** Kennzeichen des Lebens, Wirbeltiere, Hund/Katze/Nutztiere, Skelett/Zähne/Sinne, Blütenpflanzen.
+  Nach vielen Aufgaben erscheint eine kurze Erklärung 💡. Groß-/Kleinschreibung ist hier egal.
+
+Die Inhalte stehen in `uebungen-deutsch.js` und `uebungen-biologie.js` (Aufbau oben in der Datei). Es sind erste Themen zum Stoff der 1. Klasse – für passende Übungen zur nächsten Schularbeit oder zum nächsten Test Themenliste oder Fotos in den Ordner `Übungen/` legen und Claude Bescheid geben.
+
+> **Icon am iPad:** Der Name unter dem Icon bleibt „Vokabeln“, bis das Icon einmal gelöscht und über Safari → Teilen → „Zum Home-Bildschirm" neu angelegt wird. Fortschritt bleibt dabei erhalten. Das ist nur kosmetisch – die App funktioniert auch so.
 
 **App-Adresse:** https://m-hoellerer.github.io/vokabel-boost/
 **Code:** https://github.com/m-hoellerer/vokabel-boost
@@ -26,7 +40,9 @@ Nach ca. 1 Minute ist die neue Version online. Das iPad übernimmt die neuen Vok
 ```
 index.html            ← die App (React-Komponente <App/>)
 vokabeln.js           ← Vokabeln, automatisch erzeugt aus Vokabel.xlsx
-uebungen.js           ← Übungen (Grammatik, Sätze, Dialoge, Hören)
+uebungen.js           ← Englisch-Übungen (Grammatik, Sätze, Dialoge, Hören)
+uebungen-deutsch.js   ← Deutsch-Übungen
+uebungen-biologie.js  ← Biologie-Übungen
 sw.js                 ← Offline-Speicher
 manifest.webmanifest  ← App-Name & Icon für den Home-Bildschirm
 icon-180.png, icon-512.png
@@ -42,7 +58,7 @@ In der App: **Zahnrad ⚙️ → „+ Neues Set einfügen"**.
 - Optionale Teile in Klammern: `to be (good) at - gut sein in`
 - Zwei Spalten aus Excel kopieren und einfügen funktioniert auch.
 
-## Übungen ✏️
+## Englisch-Übungen ✏️
 Oben auf der Startseite umschalten zwischen **📚 Vokabeln** und **✏️ Übungen**. Unter „Übungen" gibt es Themen-Karten (z. B. „be: am / is / are", „Kurzformen", „Sätze & Dialoge") – antippen und los. „🔀 Bunt gemischt" nimmt 15 Aufgaben aus allen Themen.
 
 Aufgaben-Arten: richtige Form antippen · Lücke/Satz selbst tippen · Wörter in die richtige Reihenfolge bringen · Dialog ordnen · Satzhälften verbinden · Hör-Aufgaben (Wort hören, Buchstabieren verstehen).
@@ -65,9 +81,10 @@ Ist das iPhone/iPad **stumm geschaltet** (Schalter an der Seite bzw. Aktionstast
 ## Britische Aussprache
 Die App nutzt die Stimmen des iPads. Falls die Aussprache amerikanisch klingt:
 **Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen → Englisch → Englisch (UK)** → z. B. „Daniel" oder „Kate" laden. Im Zahnrad-Menü der App lässt sich die Stimme dann auswählen und testen.
+Für die Hör-Diktate in Deutsch nimmt die App automatisch eine deutsche Stimme (am iPad z. B. „Anna“); „▶ Deutsch testen“ im Zahnrad-Menü spielt sie ab.
 
 ## Statistik 📊
-Das Balken-Symbol oben rechts (neben dem Zahnrad) öffnet die Statistik – wahlweise für die letzten 7 oder 30 Tage und als **🌟 Alles**, **📚 nur Vokabeln** oder **✏️ nur Übungen**:
+Das Balken-Symbol oben rechts (neben dem Zahnrad) öffnet die Statistik – wahlweise für die letzten 7 oder 30 Tage, für **🌟 alle Fächer** oder ein einzelnes Fach (bei Englisch zusätzlich **📚 nur Vokabeln** oder **✏️ nur Übungen**):
 - **Kennzahlen:** XP, Trefferquote, geübte Vokabeln, Lernzeit, Lerntage und Lektionen – mit Vergleich zum Zeitraum davor (▲/▼).
 - **Verlauf pro Tag:** umschaltbar zwischen XP (mit Tagesziel-Linie), Geübt, Treffer %, Minuten und Sichere Wörter. Antippen eines Tages zeigt die Details.
 - **Fortschritt pro Set:** wie viele Wörter je Set schon sicher sitzen und wie viele noch nie geübt wurden.

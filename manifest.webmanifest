@@ -1,6 +1,6 @@
 {
-  "name": "Vokabel-Boost",
-  "short_name": "Vokabeln",
+  "name": "Lern-Boost",
+  "short_name": "Lern-Boost",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

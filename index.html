@@ -6,12 +6,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Vokabel-Boost">
+<meta name="apple-mobile-web-app-title" content="Lern-Boost">
 <meta name="theme-color" content="#0b0f1e">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
-<title>Vokabel-Boost</title>
+<title>Lern-Boost</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
@@ -280,6 +280,20 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--green)}
 .opts.three{grid-template-columns:1fr 1fr 1fr}
 .opts.center .opt{text-align:center;padding:14px}
 .fb .solline{font-size:18px;font-weight:900;margin:6px 0}
+.qtext.small{font-size:clamp(19px,4.6vw,25px)}
+.opts.long{grid-template-columns:1fr}
+.opts.long .opt{font-size:17px;min-height:58px}
+
+/* fächer */
+.subjects{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.subj{text-align:center;border-radius:18px;padding:12px 6px 10px;border:2px solid var(--border);background:var(--surface);box-shadow:0 4px 0 var(--border)}
+.subj:active{transform:translateY(2px);box-shadow:0 2px 0 var(--border)}
+.subj .em{font-size:30px;line-height:1.1}
+.subj .t{font-size:16px;font-weight:900;margin-top:4px}
+.subj .d{font-size:12px;color:var(--muted);font-weight:700}
+.subj.on.en{border-color:var(--blue);background:#12304a;box-shadow:0 4px 0 var(--blue-d)}
+.subj.on.de{border-color:var(--orange);background:#3a2610;box-shadow:0 4px 0 var(--orange-d)}
+.subj.on.bio{border-color:var(--green);background:var(--green-bg);box-shadow:0 4px 0 var(--green-d)}
 
 @media (max-width:520px){
   .opts.three{grid-template-columns:1fr}
@@ -296,13 +310,15 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--green)}
 </style>
 </head>
 <body>
-<div id="root"><div class="loading">Vokabel-Boost wird geladen …</div></div>
+<div id="root"><div class="loading">Lern-Boost wird geladen …</div></div>
 
 <script src="vendor/react.production.min.js"></script>
 <script src="vendor/react-dom.production.min.js"></script>
 <script src="vendor/babel.min.js"></script>
 <script src="vokabeln.js"></script>
 <script src="uebungen.js"></script>
+<script src="uebungen-deutsch.js"></script>
+<script src="uebungen-biologie.js"></script>
 <script>
   if (!window.React || !window.Babel) {
     document.getElementById('root').innerHTML = '<div class="loading">Die App konnte nicht geladen werden.<br>Bitte prüfen, ob der Ordner „vendor" mit hochgeladen wurde, und neu laden.</div>';
@@ -359,7 +375,7 @@ function defaultData() {
     xp: 0, bestStreak: 0, dayStreak: 0, lastDay: null, todayXp: 0, todayDate: null,
     stats: {}, exStats: {}, history: {},
     settings: { rate: 0.85, voiceURI: '', sounds: true, dailyGoal: 50 },
-    prefs: { mode: 'mc', dir: 'de-en', size: 0, selected: ['unit-1'], tab: 'vok' },
+    prefs: { mode: 'mc', dir: 'de-en', size: 0, selected: ['unit-1'], tab: 'vok', subject: 'en' },
   };
 }
 function loadData() {
@@ -432,8 +448,8 @@ function lev(a, b) {
   return dp;
 }
 // Markiert in der richtigen Lösung die Buchstaben, die das Kind falsch hatte
-function diffMarks(given, target) {
-  const a = given.toLowerCase().trim(), b = target.toLowerCase();
+function diffMarks(given, target, keepCase) {
+  const a = keepCase ? given.trim() : given.toLowerCase().trim(), b = keepCase ? target : target.toLowerCase();
   const dp = lev(a, b);
   const marks = Array(b.length).fill(false);
   let i = a.length, j = b.length;
@@ -505,14 +521,21 @@ function pickVoice(uri) {
   for (const p of pref) { const v = gb.find(v => v.name.includes(p)); if (v) return v; }
   return gb[0] || vs.find(v => /^en/i.test(v.lang)) || null;
 }
-function speak(text, settings) {
+// Deutsche Stimme: österreichisch, sonst deutsch (z. B. „Anna“ am iPad)
+function pickGermanVoice() {
+  const vs = VOICES.length ? VOICES : refreshVoices();
+  return vs.find(v => /^de[-_]AT/i.test(v.lang)) || vs.find(v => /^de[-_]DE/i.test(v.lang) && /Anna/.test(v.name)) || vs.find(v => /^de[-_]DE/i.test(v.lang)) || vs.find(v => /^de/i.test(v.lang)) || null;
+}
+// lang: 'en' (Standard, britisch) oder 'de'
+function speak(text, settings, lang) {
   try {
     if (!window.speechSynthesis || !text) return;
     if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(String(text).replace(/\s*\/\s*/g, ', '));
-    u.lang = 'en-GB';
-    const v = pickVoice(settings && settings.voiceURI);
-    if (v) u.voice = v;
+    const de = lang === 'de';
+    u.lang = de ? 'de-AT' : 'en-GB';
+    const v = de ? pickGermanVoice() : pickVoice(settings && settings.voiceURI);
+    if (v) { u.voice = v; if (de) u.lang = v.lang; }
     u.rate = (settings && settings.rate) || 0.85;
     speechSynthesis.speak(u);
   } catch (e) {}
@@ -569,8 +592,10 @@ function App() {
   const liveDayStreak = (data.lastDay === today || data.lastDay === dayStr(-1)) ? data.dayStreak : 0;
   const hardWords = allWords.filter(w => { const s = data.stats[w.key]; return s && s.w > 0 && (s.last === false || s.w >= s.c); });
 
-  function handleResult({ key, ok, xp, mode, streak, dt, lessonDone, src }) {
+  function handleResult({ key, ok, xp, mode, streak, dt, lessonDone, src, subject }) {
     const isEx = src === 'ex';
+    // Tagesverlauf: h.ex = Englisch-Übungen, h.de = Deutsch, h.bio = Biologie
+    const bucket = isEx && (subject === 'de' || subject === 'bio') ? subject : 'ex';
     setData(d => {
       const t = dayStr();
       let { dayStreak, lastDay, todayXp, todayDate } = d;
@@ -591,11 +616,11 @@ function App() {
       h.xp += xp;
       const ms = Math.max(0, Math.min(dt || 0, 60000));
       if (isEx) {
-        const e = { xp: 0, n: 0, ok: 0, ms: 0, lessons: 0, ...(h.ex || {}) };
+        const e = { xp: 0, n: 0, ok: 0, ms: 0, lessons: 0, ...(h[bucket] || {}) };
         e.xp += xp;
         if (key) { e.n++; if (ok) e.ok++; e.ms += ms; }
         if (lessonDone) e.lessons++;
-        h.ex = e;
+        h[bucket] = e;
       } else {
         if (key) {
           h.n++; if (ok) h.ok++;
@@ -631,7 +656,8 @@ function App() {
     window.scrollTo(0, 0);
   }
   const exStats = data.exStats || {};
-  const hardEx = EX_ITEMS.filter(it => { const s = exStats[it.key]; return s && s.w > 0 && (s.last === false || s.w >= s.c); });
+  const subject = SUBJ[data.prefs.subject] ? data.prefs.subject : 'en';
+  const hardEx = EX_ITEMS.filter(it => { const s = exStats[it.key]; return it.subject === subject && s && s.w > 0 && (s.last === false || s.w >= s.c); });
 
   const selectedUnits = data.units.filter(u => data.prefs.selected.includes(u.id));
   const selectedWords = allWords.filter(w => data.prefs.selected.includes(w.unitId));
@@ -640,7 +666,7 @@ function App() {
     <>
       {screen === 'home' && (
         <Home
-          data={data} todayXp={todayXp} dayStreak={liveDayStreak} allWords={allWords}
+          data={data} subject={subject} todayXp={todayXp} dayStreak={liveDayStreak} allWords={allWords}
           selectedWords={selectedWords} hardWords={hardWords} selectedUnits={selectedUnits}
           setPrefs={setPrefs}
           onStart={() => startLesson(selectedWords)}
@@ -677,7 +703,7 @@ function App() {
 /* ============================================================
    Startseite
    ============================================================ */
-function Home({ data, todayXp, dayStreak, selectedWords, hardWords, setPrefs, onStart, onHard, onParent, onStats, onViewWords, hardEx, onStartEx }) {
+function Home({ data, subject, todayXp, dayStreak, selectedWords, hardWords, setPrefs, onStart, onHard, onParent, onStats, onViewWords, hardEx, onStartEx }) {
   const { prefs, settings } = data;
   const level = Math.floor(data.xp / XP_PER_LEVEL) + 1;
   const goalPct = Math.min(100, Math.round(todayXp / settings.dailyGoal * 100));
@@ -697,7 +723,7 @@ function Home({ data, todayXp, dayStreak, selectedWords, hardWords, setPrefs, on
       <div className="top">
         <div className="logo">
           <div className="logo-badge">🚀</div>
-          <div>Vokabel-Boost<small>English · 1. Klasse</small></div>
+          <div>Lern-Boost<small>{SUBJ[subject].name} · 1. Klasse</small></div>
         </div>
         <div style={{ display: 'flex', gap: 10 }}>
           <button className="icon-btn" aria-label="Statistik" title="Statistik" onClick={onStats}><IconChart /></button>
@@ -720,7 +746,21 @@ function Home({ data, todayXp, dayStreak, selectedWords, hardWords, setPrefs, on
         </div>
       </div>
 
-      {EX_TOPICS.length > 0 && (
+      <div className="subjects" role="tablist" aria-label="Fach wählen">
+        {SUBJECTS.map(s => {
+          const its = topicsOf(s.id).flatMap(t => t.items);
+          const done = its.filter(it => exDone(it, data.exStats || {})).length;
+          const sub = s.id === 'en' ? 'Vokabeln & Übungen' : its.length ? `${done} / ${its.length} ✓` : 'bald';
+          return (
+            <button key={s.id} role="tab" aria-selected={subject === s.id} className={'subj ' + s.id + (subject === s.id ? ' on' : '')}
+              onClick={() => setPrefs({ subject: s.id })}>
+              <div className="em">{s.icon}</div><div className="t">{s.name}</div><div className="d">{sub}</div>
+            </button>
+          );
+        })}
+      </div>
+
+      {subject === 'en' && topicsOf('en').length > 0 && (
         <div className="seg tabs">
           {[['vok', '📚 Vokabeln'], ['ex', '✏️ Übungen']].map(([v, l]) => (
             <button key={v} className={(prefs.tab || 'vok') === v ? 'on' : ''} onClick={() => setPrefs({ tab: v })}>{l}</button>
@@ -728,8 +768,8 @@ function Home({ data, todayXp, dayStreak, selectedWords, hardWords, setPrefs, on
         </div>
       )}
 
-      {prefs.tab === 'ex' && EX_TOPICS.length > 0 ? (
-        <ExHome data={data} hardEx={hardEx} onStartEx={onStartEx} />
+      {subject !== 'en' || (prefs.tab === 'ex' && topicsOf('en').length > 0) ? (
+        <ExHome data={data} subject={subject} hardEx={hardEx} onStartEx={onStartEx} />
       ) : (<>
       <h2 className="sec">1 · Welche Vokabeln?</h2>
       <div className="units">
@@ -798,18 +838,34 @@ function Home({ data, todayXp, dayStreak, selectedWords, hardWords, setPrefs, on
    Übungen (Grammatik, Sätze, Dialoge, Hören) – Inhalte aus uebungen.js
    ============================================================ */
 function hashStr(s) { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); }
-const EX_TOPICS = (window.UEBUNGEN || []).map(t => ({
-  ...t, items: (t.items || []).map(it => ({ ...it, key: t.id + '|' + hashStr(JSON.stringify(it)), topicId: t.id })),
-}));
+// Fächer: Englisch (Vokabeln + Übungen), Deutsch und Biologie (Übungen)
+const SUBJECTS = [
+  { id: 'en', name: 'Englisch', icon: '🇬🇧', src: window.UEBUNGEN },
+  { id: 'de', name: 'Deutsch', icon: '📖', src: window.UEBUNGEN_DEUTSCH },
+  { id: 'bio', name: 'Biologie', icon: '🌿', src: window.UEBUNGEN_BIOLOGIE },
+];
+const SUBJ = Object.fromEntries(SUBJECTS.map(s => [s.id, s]));
+const EX_TOPICS = SUBJECTS.flatMap(s => (s.src || []).map(t => ({
+  ...t, subject: s.id,
+  items: (t.items || []).map(it => ({ ...it, key: t.id + '|' + hashStr(JSON.stringify(it)), topicId: t.id, subject: s.id })),
+})));
 const EX_ITEMS = EX_TOPICS.flatMap(t => t.items);
+const topicsOf = subj => EX_TOPICS.filter(t => t.subject === subj);
+// Sprache der Sprachausgabe je Fach (Biologie: keine automatische Ansage)
+const exLang = it => it.subject === 'de' ? 'de' : 'en';
+const exSpeaks = it => it.subject === 'en' || !!it.say;
+// In Deutsch zählt beim Tippen auch Groß-/Kleinschreibung
+const exStrict = it => it.subject === 'de' && !it.anyCase;
 
-// Strenge Bewertung: Groß/klein, Beistriche und Punkt/! am Ende egal – Apostroph, ? und Reihenfolge zählen
-function normEx(s) {
-  return String(s).toLowerCase().replace(/[’‘`´]/g, "'").replace(/,/g, ' ').replace(/\s+/g, ' ').trim()
+// Strenge Bewertung: Beistriche und Punkt/! am Ende egal – Apostroph, ? und Reihenfolge zählen.
+// Groß/klein ist egal – außer in Deutsch (keepCase).
+function normEx(s, keepCase) {
+  const t = keepCase ? String(s) : String(s).toLowerCase();
+  return t.replace(/[’‘`´]/g, "'").replace(/,/g, ' ').replace(/\s+/g, ' ').trim()
     .replace(/[.!]+$/, '').trim().replace(/\s+\?/g, '?');
 }
 const exAnswers = it => [].concat(it.answer);
-const exCorrect = (input, it) => { const x = normEx(input); return !!x && exAnswers(it).some(a => normEx(a) === x); };
+const exCorrect = (input, it) => { const k = exStrict(it), x = normEx(input, k); return !!x && exAnswers(it).some(a => normEx(a, k) === x); };
 function exClosest(given, it) {
   const g = given.toLowerCase().trim();
   let best = exAnswers(it)[0], bd = Infinity;
@@ -839,15 +895,17 @@ function exShort(it) {
   if (it.type === 'dialog') return '💬 Dialog: „' + it.lines[0][1] + ' …“';
   if (it.type === 'match') return '🔗 Satzhälften: „' + it.pairs[0][0] + ' …“';
   if (it.type === 'write' && it.spell) return '🔤 ' + it.spell;
+  if (it.type === 'write' && it.say) return '🎧 ' + exAnswers(it)[0];
   if (it.type === 'write' && it.pic && !it.prompt) return it.pic + ' ' + exAnswers(it)[0];
+  if (it.type === 'choice' && it.text && !hasGap(it.text)) return (it.pic ? it.pic + ' ' : '') + it.text + ' → ' + it.answer;
   if (it.type === 'choice' && it.say) return '🎧 ' + it.answer;
   return exSolution(it);
 }
 const spellOut = w => w.toUpperCase().replace(/[^A-Z]/g, '').split('').join(', ');
 function exLabel(it) {
   if (it.label) return it.label;
-  if (it.type === 'choice') return it.say ? 'Hör genau zu! Welches Wort hörst du?' : 'Wähle die richtige Form';
-  if (it.type === 'write') return it.spell ? 'Hör zu: Welches Wort wird buchstabiert?' : hasGap(it.prompt) ? 'Ergänze die Lücke' : 'Schreib auf Englisch';
+  if (it.type === 'choice') return it.say ? 'Hör genau zu! Welches Wort hörst du?' : it.subject === 'en' ? 'Wähle die richtige Form' : 'Wähle die richtige Antwort';
+  if (it.type === 'write') return it.spell ? 'Hör zu: Welches Wort wird buchstabiert?' : it.say ? 'Hör zu und schreib das Wort richtig' : hasGap(it.prompt) ? 'Ergänze die Lücke' : it.subject === 'en' ? 'Schreib auf Englisch' : 'Schreib die Antwort';
   if (it.type === 'order') return 'Bring die Wörter in die richtige Reihenfolge';
   if (it.type === 'dialog') return 'Bring den Dialog in die richtige Reihenfolge';
   if (it.type === 'match') return 'Verbinde die Satzhälften';
@@ -855,22 +913,33 @@ function exLabel(it) {
 }
 const exDone = (it, exStats) => (exStats[it.key] || {}).last === true;
 
-function ExHome({ data, hardEx, onStartEx }) {
+function ExHome({ data, subject, hardEx, onStartEx }) {
   const exStats = data.exStats || {};
-  const doneAll = EX_ITEMS.filter(it => exDone(it, exStats)).length;
+  const topics = topicsOf(subject);
+  const items = topics.flatMap(t => t.items);
+  const doneAll = items.filter(it => exDone(it, exStats)).length;
   const go = (items, size) => onStartEx(items, size);
   const keyGo = f => e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); f(); } };
+  if (!topics.length) {
+    return (
+      <div className="card" style={{ textAlign: 'center', padding: 28, marginTop: 14 }}>
+        <div style={{ fontSize: 44 }}>🛠️</div>
+        <h3 style={{ margin: '8px 0' }}>Hier kommen bald Übungen</h3>
+        <p className="help" style={{ margin: 0 }}>Für {SUBJ[subject].name} gibt es noch keine Themen.</p>
+      </div>
+    );
+  }
   return (
     <>
       <h2 className="sec">Wähle ein Thema</h2>
       <div className="units">
-        {EX_TOPICS.length > 1 && (
-          <div role="button" tabIndex={0} className="unit all go" onClick={() => go(EX_ITEMS, 15)} onKeyDown={keyGo(() => go(EX_ITEMS, 15))}>
+        {topics.length > 1 && (
+          <div role="button" tabIndex={0} className="unit all go" onClick={() => go(items, 15)} onKeyDown={keyGo(() => go(items, 15))}>
             <div className="nm">🔀 Bunt gemischt</div>
-            <div className="meta">15 Aufgaben aus allen Themen · {doneAll} von {EX_ITEMS.length} geschafft ✓</div>
+            <div className="meta">15 Aufgaben aus allen Themen · {doneAll} von {items.length} geschafft ✓</div>
           </div>
         )}
-        {EX_TOPICS.map(t => {
+        {topics.map(t => {
           const done = t.items.filter(it => exDone(it, exStats)).length;
           return (
             <div key={t.id} role="button" tabIndex={0} className="unit go" onClick={() => go(t.items)} onKeyDown={keyGo(() => go(t.items))}>
@@ -910,7 +979,7 @@ function makeExQ(it) {
 function ChoiceQ({ q, phase, picked, onSubmit }) {
   const it = q.it, n = q.opts.length;
   return (
-    <div className={'opts center' + (n === 2 ? ' two' : n === 3 ? ' three' : '')}>
+    <div className={'opts center' + (q.opts.some(o => String(o).length > 22) ? ' long' : n === 2 ? ' two' : n === 3 ? ' three' : '')}>
       {q.opts.map((o, i) => {
         let cls = 'opt';
         if (phase === 'feedback') cls += o === it.answer ? ' right' : o === picked ? ' wrong' : ' dim';
@@ -942,9 +1011,9 @@ function WriteQ({ q, phase, fb, onSubmit, onHint }) {
         value={input} readOnly={phase !== 'question'}
         onChange={e => setInput(e.target.value)}
         onKeyDown={e => { if (e.key === 'Enter' && phase === 'question') { e.preventDefault(); e.stopPropagation(); submit(); } }}
-        placeholder={hasGap(it.prompt) ? 'Lücke ausfüllen …' : 'auf Englisch tippen …'}
+        placeholder={hasGap(it.prompt) ? 'Lücke ausfüllen …' : it.subject === 'en' ? 'auf Englisch tippen …' : 'Antwort tippen …'}
         autoCapitalize="off" autoCorrect="off" autoComplete="off" spellCheck={false}
-        enterKeyHint={phase === 'question' ? 'done' : 'next'} inputMode="text" lang="en-GB" aria-label="Antwort"
+        enterKeyHint={phase === 'question' ? 'done' : 'next'} inputMode="text" lang={it.subject === 'en' ? 'en-GB' : 'de-AT'} aria-label="Antwort"
       />
       {phase === 'question' && (
         <>
@@ -953,7 +1022,7 @@ function WriteQ({ q, phase, fb, onSubmit, onHint }) {
             <button className="btn" disabled={!input.trim()} onClick={submit} onMouseDown={e => e.preventDefault()}>Prüfen</button>
           </div>
           <div className="hintnote">
-            {q.hints > 0 ? `${q.hints} Tipp${q.hints > 1 ? 's' : ''} benutzt (−${q.hints * 2} XP)` : apos ? 'Achtung: Der Apostroph ( \' ) zählt!' : 'Groß-/Kleinschreibung ist egal.'}
+            {q.hints > 0 ? `${q.hints} Tipp${q.hints > 1 ? 's' : ''} benutzt (−${q.hints * 2} XP)` : apos ? 'Achtung: Der Apostroph ( \' ) zählt!' : exStrict(it) ? 'Achtung: Groß-/Kleinschreibung zählt!' : 'Groß-/Kleinschreibung ist egal.'}
           </div>
         </>
       )}
@@ -1053,7 +1122,7 @@ function ExLesson({ items, settings, onResult, onExit, onRestart }) {
   const doneCount = Object.keys(g.done).length;
   const pct = Math.round(doneCount / total * 100);
   const audio = it && (it.say ? it.say : it.spell ? spellOut(it.spell) : null);
-  const playAudio = () => audio && speak(audio, it.spell ? { ...settings, rate: Math.min(settings.rate || 0.85, 0.75) } : settings);
+  const playAudio = () => audio && speak(audio, it.spell ? { ...settings, rate: Math.min(settings.rate || 0.85, 0.75) } : settings, exLang(it));
   // Hör-Aufgaben: automatisch vorsprechen
   useEffect(() => {
     if (g.phase !== 'question' || !audio) return;
@@ -1070,7 +1139,7 @@ function ExLesson({ items, settings, onResult, onExit, onRestart }) {
       target = exClosest(res.given, it);
       // fehlender Punkt am Ende zählt nicht als Fehler – also auch nicht markieren
       const core = /[.!]$/.test(res.given.trim()) ? target : target.replace(/[.!]+$/, '');
-      marks = diffMarks(res.given.replace(/[’‘`´]/g, "'"), core);
+      marks = diffMarks(res.given.replace(/[’‘`´]/g, "'"), core, exStrict(it));
       marks.marks = marks.marks.concat(Array(target.length - core.length).fill(false));
     }
     const len = it.type === 'write' ? String(exAnswers(it)[0]).replace(/\s/g, '').length : 0;
@@ -1083,9 +1152,9 @@ function ExLesson({ items, settings, onResult, onExit, onRestart }) {
     xp += bonus;
 
     blip(res.ok ? 'ok' : 'bad', settings);
-    if (res.ok && it.type !== 'dialog' && it.type !== 'match' && !it.spell) speak(exSolution(it), settings);
+    if (res.ok && it.subject === 'en' && it.type !== 'dialog' && it.type !== 'match' && !it.spell) speak(exSolution(it), settings);
     if (clean) setStreakPop(p => p + 1);
-    onResult({ key, ok: clean, xp, mode: 'ex', src: 'ex', streak, dt: Date.now() - qStart.current });
+    onResult({ key, ok: clean, xp, mode: 'ex', src: 'ex', subject: it.subject, streak, dt: Date.now() - qStart.current });
 
     const done = clean ? { ...g.done, [key]: true } : g.done;
     const wrong = !clean && !g.wrong.some(w => w.key === key) ? [...g.wrong, it] : g.wrong;
@@ -1106,7 +1175,7 @@ function ExLesson({ items, settings, onResult, onExit, onRestart }) {
       if (nq.length > 1 && nq[0].key === it.key) nq = [...nq.slice(1), nq[0]];
       setG({ ...g, queue: nq, wrong: [], round: g.round + 1, phase: 'break', fb: null });
     } else {
-      onResult({ key: null, ok: true, xp: 10, mode: 'ex', src: 'ex', streak: g.best, lessonDone: true });
+      onResult({ key: null, ok: true, xp: 10, mode: 'ex', src: 'ex', subject: items[0].subject, streak: g.best, lessonDone: true });
       blip('win', settings);
       setG({ ...g, xp: g.xp + 10, phase: 'end', fb: null });
     }
@@ -1192,11 +1261,11 @@ function ExLesson({ items, settings, onResult, onExit, onRestart }) {
       <div className="card qcard">
         <div className="qlabel">{exLabel(it)}</div>
         {it.pic && <div className="qpic">{it.pic}</div>}
-        {it.type === 'choice' && it.text && <div className="qtext"><GapText text={it.text} fill={gapFill} state="ok" /></div>}
+        {it.type === 'choice' && it.text && <div className={'qtext' + (it.text.length > 45 ? ' small' : '')}><GapText text={it.text} fill={gapFill} state="ok" /></div>}
         {it.type === 'write' && it.prompt && (
           hasGap(it.prompt)
             ? <div className="qtext"><GapText text={it.prompt} fill={gapFill} state="ok" /></div>
-            : <div className="qtext">{it.prompt}</div>
+            : <div className={'qtext' + (it.prompt.length > 45 ? ' small' : '')}>{it.prompt}</div>
         )}
         {audio && <button className="listen" onClick={playAudio}><IconSpeaker /> {it.spell ? 'Nochmal buchstabieren' : 'Nochmal anhören'}</button>}
       </div>
@@ -1237,8 +1306,9 @@ function ExLesson({ items, settings, onResult, onExit, onRestart }) {
           {!fb.ok && <div className="line"><small>Kommt am Ende nochmal dran 🔁</small></div>}
           {fb.ok && it.type === 'write' && !hasGap(it.prompt) && exAnswers(it)[0] !== fb.given && <div className="line"><b>{exAnswers(it)[0]}</b></div>}
           {it.de && <div className="line"><small>Auf Deutsch: </small>{it.de}</div>}
+          {it.info && <div className="line">💡 {it.info}</div>}
           <div className="actions">
-            {it.type !== 'match' && <button className="listen" onClick={() => speak(it.type === 'dialog' ? it.lines.map(l => l[1]).join(' ') : sayAfter, settings)} aria-label="Anhören"><IconSpeaker /></button>}
+            {it.type !== 'match' && exSpeaks(it) && <button className="listen" onClick={() => speak(it.type === 'dialog' ? it.lines.map(l => l[1]).join(' ') : it.say && it.subject !== 'en' ? it.say : sayAfter, settings, exLang(it))} aria-label="Anhören"><IconSpeaker /></button>}
             <button className={'btn' + (fb.ok ? '' : ' red')} onClick={next}>Weiter</button>
           </div>
         </div>
@@ -1661,31 +1731,44 @@ function TrendChart({ days, metric, goal, noun }) {
   );
 }
 
-// Tageswerte je nach Ansicht: alles zusammen, nur Vokabeln oder nur Übungen
-function dayView(h, src) {
+// Tageswerte je nach Ansicht. Gespeichert: h.xp = alle XP, h.n/ok/ms/lessons = Englisch-Vokabeln,
+// h.ex = Englisch-Übungen, h.de = Deutsch, h.bio = Biologie
+const zeroDay = o => ({ xp: 0, n: 0, ok: 0, ms: 0, lessons: 0, ...(o || {}) });
+const addDays = (...ds) => ds.reduce((s, o) => ({ xp: s.xp + o.xp, n: s.n + o.n, ok: s.ok + o.ok, ms: s.ms + o.ms, lessons: s.lessons + o.lessons }), zeroDay());
+function dayView(h, subj, part) {
   if (!h) return null;
-  const e = { xp: 0, n: 0, ok: 0, ms: 0, lessons: 0, ...(h.ex || {}) };
-  if (src === 'ex') return { ...e, sure: null };
-  if (src === 'vok') return { xp: h.xp - e.xp, n: h.n, ok: h.ok, ms: h.ms, lessons: h.lessons || 0, sure: h.sure };
-  return { xp: h.xp, n: h.n + e.n, ok: h.ok + e.ok, ms: h.ms + e.ms, lessons: (h.lessons || 0) + e.lessons, sure: h.sure };
+  const ex = zeroDay(h.ex), de = zeroDay(h.de), bio = zeroDay(h.bio);
+  const vok = { xp: h.xp - ex.xp - de.xp - bio.xp, n: h.n || 0, ok: h.ok || 0, ms: h.ms || 0, lessons: h.lessons || 0 };
+  if (subj === 'de') return { ...de, sure: null };
+  if (subj === 'bio') return { ...bio, sure: null };
+  if (subj === 'en') {
+    if (part === 'vok') return { ...vok, sure: h.sure };
+    if (part === 'ex') return { ...ex, sure: null };
+    return { ...addDays(vok, ex), sure: h.sure };
+  }
+  return { ...addDays(vok, ex, de, bio), sure: h.sure };
 }
-const SRC_NOUN = { all: 'Fragen', vok: 'Vokabeln', ex: 'Aufgaben' };
 
 function Stats({ data, allWords, onClose }) {
   const [range, setRange] = useState(7);
   const [mid, setMid] = useState('xp');
-  const [src, setSrc] = useState('all');
+  const [subj, setSubj] = useState('all');
+  const [part, setPart] = useState('all');
   const history = data.history || {};
-  const noun = SRC_NOUN[src];
+  const src = subj === 'en' ? part : subj === 'all' ? 'all' : 'ex';
+  const noun = src === 'all' ? 'Fragen' : src === 'vok' ? 'Vokabeln' : 'Aufgaben';
   const metrics = METRICS.filter(m => !(src === 'ex' && m.id === 'sure')).map(m => m.id === 'n' ? { ...m, fmt: v => v + ' ' + noun } : m);
   const metric = metrics.find(m => m.id === mid) || metrics[0];
   const exStats = data.exStats || {};
-  const exDoneN = EX_ITEMS.filter(it => exDone(it, exStats)).length;
-  const hardEx = EX_ITEMS.map(it => ({ it, s: exStats[it.key] })).filter(x => x.s && x.s.w > 0)
+  const topics = EX_TOPICS.filter(t => subj === 'all' || t.subject === subj);
+  const items = topics.flatMap(t => t.items);
+  const exDoneN = items.filter(it => exDone(it, exStats)).length;
+  const hardEx = items.map(it => ({ it, s: exStats[it.key] })).filter(x => x.s && x.s.w > 0)
     .sort((a, b) => (b.s.w - b.s.c * 0.5) - (a.s.w - a.s.c * 0.5)).slice(0, 8);
-  const showVok = src !== 'ex', showEx = src !== 'vok' && EX_TOPICS.length > 0;
+  const showVok = (subj === 'all' || subj === 'en') && part !== 'ex';
+  const showEx = topics.length > 0 && !(subj === 'en' && part === 'vok');
 
-  const mkDays = (from, count) => Array.from({ length: count }, (_, i) => { const date = dayStr(from + i); return { date, h: dayView(history[date], src) }; });
+  const mkDays = (from, count) => Array.from({ length: count }, (_, i) => { const date = dayStr(from + i); return { date, h: dayView(history[date], subj, part) }; });
   const days = mkDays(-(range - 1), range);
   const prev = mkDays(-(2 * range - 1), range);
   const sum = (ds, f) => ds.reduce((s, d) => s + (d.h ? f(d.h) : 0), 0);
@@ -1714,10 +1797,15 @@ function Stats({ data, allWords, onClose }) {
           <button className="icon-btn" aria-label="Schließen" onClick={onClose}><IconX /></button>
         </div>
 
-        {EX_TOPICS.length > 0 && (
+        <div className="seg" style={{ marginBottom: 10 }}>
+          {[['all', '🌟', 'Alles'], ...SUBJECTS.map(s => [s.id, s.icon, s.name])].map(([v, i, l]) => (
+            <button key={v} className={subj === v ? 'on' : ''} onClick={() => { setSubj(v); setPart('all'); }}>{i}<br /><small style={{ fontWeight: 700 }}>{l}</small></button>
+          ))}
+        </div>
+        {subj === 'en' && topicsOf('en').length > 0 && (
           <div className="seg" style={{ marginBottom: 10 }}>
-            {[['all', '🌟 Alles'], ['vok', '📚 Vokabeln'], ['ex', '✏️ Übungen']].map(([v, l]) => (
-              <button key={v} className={src === v ? 'on' : ''} onClick={() => setSrc(v)}>{l}</button>
+            {[['all', 'Englisch gesamt'], ['vok', '📚 Vokabeln'], ['ex', '✏️ Übungen']].map(([v, l]) => (
+              <button key={v} className={part === v ? 'on' : ''} onClick={() => setPart(v)}>{l}</button>
             ))}
           </div>
         )}
@@ -1751,10 +1839,10 @@ function Stats({ data, allWords, onClose }) {
                   </button>
                 ))}
               </div>
-              <TrendChart key={range + metric.id + src} days={days} metric={metric} goal={src === 'all' ? data.settings.dailyGoal : null} noun={noun} />
+              <TrendChart key={range + metric.id + subj + part} days={days} metric={metric} goal={subj === 'all' ? data.settings.dailyGoal : null} noun={noun} />
               <p className="help" style={{ margin: '6px 0 0', fontSize: 12 }}>
                 {metric.id === 'sure' ? '„Sicher" = Wort zuletzt im Schularbeits-Training richtig geschrieben. ' : ''}
-                {src !== 'all' && metric.id === 'xp' ? 'Die Tagesziel-Linie gibt es in der Ansicht „Alles“ (Vokabeln und Übungen zählen gemeinsam). ' : ''}
+                {subj !== 'all' && metric.id === 'xp' ? 'Die Tagesziel-Linie gibt es in der Ansicht „Alles“ (alle Fächer zählen gemeinsam). ' : ''}
                 Tippe auf einen Tag für Details.
               </p>
             </div>
@@ -1763,16 +1851,19 @@ function Stats({ data, allWords, onClose }) {
 
         {showEx && (
           <div className="card">
-            <h3>Fortschritt Übungen <small className="muted">· {exDoneN} von {EX_ITEMS.length} Aufgaben geschafft</small></h3>
-            {EX_TOPICS.map(t => {
+            <h3>Fortschritt Übungen <small className="muted">· {exDoneN} von {items.length} Aufgaben geschafft</small></h3>
+            {topics.map((t, i) => {
               const n = t.items.length, s = t.items.filter(it => exDone(it, exStats)).length;
               const tried = t.items.filter(it => exStats[it.key]).length;
               return (
-                <div className="setrow" key={t.id}>
+                <React.Fragment key={t.id}>
+                {subj === 'all' && (i === 0 || topics[i - 1].subject !== t.subject) && <div className="muted" style={{ marginTop: i ? 12 : 4, textTransform: 'uppercase', letterSpacing: 1 }}>{SUBJ[t.subject].icon} {SUBJ[t.subject].name}</div>}
+                <div className="setrow">
                   <div className="sn">{t.icon} {t.name}</div>
                   <div className="bar thin"><i style={{ width: (n ? s / n * 100 : 0) + '%' }} /></div>
                   <div className="sv">{s}/{n}<small>{tried < n ? ` · ${n - tried} neu` : ''}</small></div>
                 </div>
+                </React.Fragment>
               );
             })}
           </div>
@@ -1912,7 +2003,7 @@ function ParentMenu({ data, setData, onClose, notify }) {
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `vokabel-boost-backup-${dayStr()}.json`;
+    a.download = `lern-boost-backup-${dayStr()}.json`;
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   }
@@ -1927,7 +2018,7 @@ function ParentMenu({ data, setData, onClose, notify }) {
         setData(syncDefaults({ ...def, ...d, defaultsVersion: d.defaultsVersion, knownDefaults: d.knownDefaults, deletedDefaults: d.deletedDefaults || [],
           settings: { ...def.settings, ...(d.settings || {}) }, prefs: { ...def.prefs, ...(d.prefs || {}) } }));
         notify('Backup geladen ✔');
-      } catch (e) { alert('Diese Datei ist kein gültiges Vokabel-Boost-Backup.'); }
+      } catch (e) { alert('Diese Datei ist kein gültiges Lern-Boost-Backup.'); }
     };
     r.readAsText(file);
   }
@@ -1994,7 +2085,11 @@ function ParentMenu({ data, setData, onClose, notify }) {
                 <option value="">Automatisch (Britisches Englisch)</option>
                 {enVoices.map(v => <option key={v.voiceURI} value={v.voiceURI}>{v.name} ({v.lang})</option>)}
               </select>
-              <button className="btn ghost small mt" onClick={() => speak('My favourite lesson is English.', data.settings)}>▶ Stimme testen</button>
+              <div className="inline mt">
+                <button className="btn ghost small" onClick={() => speak('My favourite lesson is English.', data.settings)}>▶ Englisch testen</button>
+                <button className="btn ghost small" onClick={() => speak('Der Schmetterling fliegt über die Wiese.', data.settings, 'de')}>▶ Deutsch testen</button>
+              </div>
+              <p className="help" style={{ marginTop: 10 }}>Die deutsche Stimme (für Hör-Diktate) wählt die App automatisch.</p>
               {!window.speechSynthesis && <div className="warn">Dieser Browser unterstützt keine Sprachausgabe.</div>}
               {window.speechSynthesis && voices.length > 0 && !hasGB && (
                 <div className="warn">Keine britische Stimme gefunden. Am iPad: <b>Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen → Englisch → Englisch (UK)</b> eine Stimme (z. B. „Daniel" oder „Kate") laden.</div>
