@@ -19,6 +19,7 @@ $SetNames = [ordered]@{
   'sad'            = 'Gefühle & mehr'
   'behind'         = 'Wo ist was?'
   'fish'           = 'Haustiere'
+  'cook'           = 'Was macht man wo?'
 }
 # Korrekturen: gelten nur, solange in der Excel-Datei noch genau der alte Wert steht
 $Fixes = @(
