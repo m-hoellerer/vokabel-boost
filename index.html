@@ -983,11 +983,11 @@ const exDone = (it, exStats) => (exStats[it.key] || {}).last === true;
 function TopicCard({ t, exStats, go, keyGo }) {
   const done = t.items.filter(it => exDone(it, exStats)).length;
   return (
-    <div role="button" tabIndex={0} className="unit go" onClick={() => go(t.items)} onKeyDown={keyGo(() => go(t.items))}>
+    <div role="button" tabIndex={0} className="unit go" onClick={() => go(t.items, t.size)} onKeyDown={keyGo(() => go(t.items, t.size))}>
       <div className="em">{t.icon}</div>
       {t.unit && <div className="tag">{t.unit}</div>}
       <div className="nm">{t.name}</div>
-      <div className="meta">{t.desc}<br />{t.items.length} Aufgaben · {done} geschafft ✓</div>
+      <div className="meta">{t.desc}<br />{t.size && t.size < t.items.length ? `${t.size} pro Runde · ` : ''}{t.items.length} Aufgaben · {done} geschafft ✓</div>
       <div className="bar thin"><i style={{ width: (t.items.length ? done / t.items.length * 100 : 0) + '%' }} /></div>
     </div>
   );
@@ -1000,6 +1000,13 @@ function ExHome({ data, subject, hardEx, onStartEx, onStartTest }) {
   const doneAll = items.filter(it => exDone(it, exStats)).length;
   const go = (items, size) => onStartEx(items, size);
   const keyGo = f => e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); f(); } };
+  // Bunt gemischt: reihum aus jedem Thema, damit große Themen (z. B. Konjugieren) nicht überwiegen
+  const mixed = () => {
+    const piles = topics.map(t => shuffle(t.items));
+    const out = [];
+    for (let i = 0; out.length < 15 && piles.some(p => p.length); i++) { const p = piles[i % piles.length]; if (p.length) out.push(p.pop()); }
+    return out;
+  };
   // Themen, die zum Probetest gehören, bekommen einen eigenen Abschnitt
   const testIds = new Set(subject === 'en' && PROBETEST ? PROBETEST.parts.map(p => p.topic) : []);
   const testTopics = topics.filter(t => testIds.has(t.id));
@@ -1018,7 +1025,7 @@ function ExHome({ data, subject, hardEx, onStartEx, onStartTest }) {
       <h2 className="sec">Wähle ein Thema</h2>
       <div className="units">
         {topics.length > 1 && (
-          <div role="button" tabIndex={0} className="unit all go" onClick={() => go(items, 15)} onKeyDown={keyGo(() => go(items, 15))}>
+          <div role="button" tabIndex={0} className="unit all go" onClick={() => go(mixed(), 15)} onKeyDown={keyGo(() => go(mixed(), 15))}>
             <div className="nm">🔀 Bunt gemischt</div>
             <div className="meta">15 Aufgaben aus allen Themen · {doneAll} von {items.length} geschafft ✓</div>
           </div>
@@ -1265,7 +1272,9 @@ function ExLesson({ items, test, settings, onResult, onExit, onRestart, onNewTes
   const doneCount = Object.keys(g.done).length;
   const pct = Math.round(doneCount / total * 100);
   const audio = it && (it.say ? it.say : it.spell ? spellOut(it.spell) : null);
-  const playAudio = () => audio && speak(audio, it.spell ? { ...settings, rate: Math.min(settings.rate || 0.85, 0.75) } : settings, exLang(it));
+  // Buchstabieren und deutsche Ansagen etwas langsamer
+  const slow = it.spell || (it.say && it.subject === 'de');
+  const playAudio = () => audio && speak(audio, slow ? { ...settings, rate: Math.min(settings.rate || 0.85, 0.75) } : settings, exLang(it));
   // Hör-Aufgaben: automatisch vorsprechen
   useEffect(() => {
     if (g.phase !== 'question' || !audio) return;

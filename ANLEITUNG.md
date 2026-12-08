@@ -7,6 +7,9 @@ XP, 🔥-Serie, Tagesziel und Level gelten **für alle Fächer gemeinsam**.
 
 - **Deutsch:** Wortarten, Groß oder klein?, das oder dass?, Zeitformen, die 4 Fälle, Richtig schreiben (mit Hör-Diktat).
   Beim Tippen **zählt Groß-/Kleinschreibung** – falsche Buchstaben werden orange markiert.
+  - **Ansage: Erzählwörter** (aus „Ansagen und Konjugieren.xlsx“): Ein kurzer Satz mit einem Erzählwort (Plötzlich, Danach, Zum Schluss …) wird vorgesprochen und muss vollständig geschrieben werden. 10 Sätze pro Runde.
+  - **Verben konjugieren** (aus derselben Datei): z. B. „gehen · 2. Person Mehrzahl“ in Präsens (Gegenwart) oder Präteritum (Mitvergangenheit). „ihr geht“ und „geht“ zählen beide. 12 Fragen pro Runde.
+  - Neue Wörter im Excel werden **nicht automatisch** übernommen (die Sätze und Verbformen sind von Hand geschrieben) – Claude Bescheid geben.
 - **Biologie:** Kennzeichen des Lebens, Wirbeltiere, Hund/Katze/Nutztiere, Skelett/Zähne/Sinne, Blütenpflanzen.
   Nach vielen Aufgaben erscheint eine kurze Erklärung 💡. Groß-/Kleinschreibung ist hier egal.
 

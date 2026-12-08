@@ -29,6 +29,31 @@
   const abschreiben = (prompt, answer) => ({ type: 'write', label: 'Schreib den Satz richtig (Groß-/Kleinschreibung!)', prompt, answer });
   const diktat = (word, info) => ({ type: 'write', say: word, answer: word, info });
 
+  // Ansage: ganzer Satz wird vorgesprochen und muss geschrieben werden (Groß/klein zählt)
+  const ansage = (satz, wort) => ({ type: 'write', label: 'Hör zu und schreib den ganzen Satz', say: satz, answer: satz, info: 'Erzählwort: ' + wort });
+
+  // Konjugieren: Präsens und Präteritum, 6 Personen. Mehrere richtige Formen mit „|“ trennen.
+  const PERS = [
+    ['1. Person Einzahl', ['ich']], ['2. Person Einzahl', ['du']], ['3. Person Einzahl', ['er', 'sie', 'es']],
+    ['1. Person Mehrzahl', ['wir']], ['2. Person Mehrzahl', ['ihr']], ['3. Person Mehrzahl', ['sie']],
+  ];
+  const ZEIT_NAME = { praes: 'Präsens (Gegenwart)', praet: 'Präteritum (Mitvergangenheit)' };
+  function verb(inf, praes, praet) {
+    const out = [];
+    [['praes', praes], ['praet', praet]].forEach(([z, formen]) => {
+      formen.split(' ').forEach((f, i) => {
+        const [pName, pron] = PERS[i];
+        const alts = f.split('|');
+        const answer = [];
+        pron.forEach(p => alts.forEach(a => answer.push(p + ' ' + a)));
+        alts.forEach(a => answer.push(a));
+        out.push({ type: 'write', label: 'Konjugiere: ' + ZEIT_NAME[z], prompt: inf + ' · ' + pName, answer, anyCase: true,
+          info: pron.length > 1 || alts.length > 1 ? 'Richtig ist: ' + pron.join('/') + ' ' + alts.join(' / ') : undefined });
+      });
+    });
+    return out;
+  }
+
   window.UEBUNGEN_DEUTSCH = [
     {
       id: 'd-wortarten', unit: 'Grammatik', name: 'Wortarten', icon: '🏷️',
@@ -154,6 +179,52 @@
         diktat('Brille'),
         diktat('Blätter', 'Blatt → Blätter: darum ä.'),
         diktat('fliegen', 'fliegen ist ein Verb → klein.'),
+      ],
+    },
+    {
+      id: 'd-ansage', unit: 'Ansage', name: 'Ansage: Erzählwörter', icon: '🎧',
+      desc: 'Satz anhören und richtig schreiben', size: 10,
+      items: [
+        ansage('Plötzlich bellte der Hund.', 'Plötzlich'),
+        ansage('Danach gingen wir nach Hause.', 'Danach'),
+        ansage('Jetzt ist es dunkel.', 'Jetzt'),
+        ansage('Anschließend spielten wir im Garten.', 'Anschließend'),
+        ansage('Kurz darauf begann es zu regnen.', 'Kurz darauf'),
+        ansage('Später kam die Sonne heraus.', 'Später'),
+        ansage('Nachher gehen wir schwimmen.', 'Nachher'),
+        ansage('In diesem Augenblick läutete das Telefon.', 'In diesem Augenblick'),
+        ansage('In diesem Moment ging die Tür auf.', 'In diesem Moment'),
+        ansage('Nach dem Essen putzte ich mir die Zähne.', 'Nach dem …'),
+        ansage('Nach ein paar Minuten kam der Bus.', 'Nach ein paar Minuten'),
+        ansage('Zu Beginn war alles ruhig.', 'Zu Beginn'),
+        ansage('Inzwischen war die Suppe kalt.', 'Inzwischen'),
+        ansage('Anfangs hatte ich Angst.', 'Anfangs'),
+        ansage('Auf einmal hörte ich ein Geräusch.', 'Auf einmal'),
+        ansage('Zum Schluss lachten alle.', 'Zum Schluss'),
+        ansage('Am Ende waren alle müde.', 'Am Ende'),
+      ],
+    },
+    {
+      id: 'd-konjugieren', unit: 'Grammatik', name: 'Verben konjugieren', icon: '🔄',
+      desc: 'Gegenwart und Mitvergangenheit, alle Personen', size: 12,
+      items: [
+        // Formen: ich du er/sie/es wir ihr sie
+        ...verb('laufen', 'laufe läufst läuft laufen lauft laufen', 'lief liefst lief liefen lieft liefen'),
+        ...verb('gehen', 'gehe gehst geht gehen geht gehen', 'ging gingst ging gingen gingt gingen'),
+        ...verb('rufen', 'rufe rufst ruft rufen ruft rufen', 'rief riefst rief riefen rieft riefen'),
+        ...verb('schreien', 'schreie schreist schreit schreien schreit schreien', 'schrie schriest schrie schrien schriet schrien'),
+        ...verb('kommen', 'komme kommst kommt kommen kommt kommen', 'kam kamst kam kamen kamt kamen'),
+        ...verb('sehen', 'sehe siehst sieht sehen seht sehen', 'sah sahst sah sahen saht sahen'),
+        ...verb('fahren', 'fahre fährst fährt fahren fahrt fahren', 'fuhr fuhrst fuhr fuhren fuhrt fuhren'),
+        ...verb('essen', 'esse isst isst essen esst essen', 'aß aßest|aßt aß aßen aßt aßen'),
+        ...verb('trinken', 'trinke trinkst trinkt trinken trinkt trinken', 'trank trankst trank tranken trankt tranken'),
+        ...verb('sprechen', 'spreche sprichst spricht sprechen sprecht sprechen', 'sprach sprachst sprach sprachen spracht sprachen'),
+        ...verb('krabbeln', 'krabble|krabbele krabbelst krabbelt krabbeln krabbelt krabbeln', 'krabbelte krabbeltest krabbelte krabbelten krabbeltet krabbelten'),
+        ...verb('klettern', 'klettere|klettre kletterst klettert klettern klettert klettern', 'kletterte klettertest kletterte kletterten klettertet kletterten'),
+        ...verb('spazieren', 'spaziere spazierst spaziert spazieren spaziert spazieren', 'spazierte spaziertest spazierte spazierten spaziertet spazierten'),
+        ...verb('rennen', 'renne rennst rennt rennen rennt rennen', 'rannte ranntest rannte rannten ranntet rannten'),
+        ...verb('eilen', 'eile eilst eilt eilen eilt eilen', 'eilte eiltest eilte eilten eiltet eilten'),
+        ...verb('schlendern', 'schlendere|schlendre schlenderst schlendert schlendern schlendert schlendern', 'schlenderte schlendertest schlenderte schlenderten schlendertet schlenderten'),
       ],
     },
   ];
