@@ -280,6 +280,24 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--green)}
 .opts.three{grid-template-columns:1fr 1fr 1fr}
 .opts.center .opt{text-align:center;padding:14px}
 .fb .solline{font-size:18px;font-weight:900;margin:6px 0}
+/* test-training */
+.scene{display:block;width:100%;max-width:300px;margin:4px auto 10px}
+.letters{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:8px 0 10px;align-items:center}
+.letters span{width:36px;height:42px;border-radius:10px;background:var(--surface2);border:2px solid var(--border);display:grid;place-items:center;font-size:22px;font-weight:900;color:var(--blue)}
+.letters small{width:100%;color:var(--muted);font-size:13px}
+.bank{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;margin-top:12px;padding:10px;border:2px dashed #2b6b8a;border-radius:14px;background:#0f2433}
+.bank .bt{width:100%;font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--blue)}
+.bank .bw{font-size:14px;padding:4px 10px;border-radius:99px;background:var(--surface2);border:1px solid var(--border)}
+.unit.test{grid-column:1/-1;background:linear-gradient(135deg,#123a2f,#12304a);border-color:#2f7a5d;box-shadow:0 4px 0 #2f7a5d}
+.unit.test .nm{font-size:20px}
+.tpill{display:inline-flex;gap:6px;font-size:13px;padding:6px 12px;border-radius:99px;background:#12304a;color:var(--blue);border:2px solid #1d4d70;margin-bottom:12px}
+.score{font-size:52px;font-weight:900;line-height:1;margin:10px 0 4px}
+.score small{font-size:24px;color:var(--muted)}
+.terr{text-align:left;padding:10px 4px;border-bottom:1px solid var(--border);font-size:15px}
+.terr:last-child{border-bottom:0}
+.terr .q{color:var(--muted);font-size:13px;margin-bottom:3px}
+.terr .given{text-decoration:line-through;color:#ff9b9b;margin-right:8px}
+.terr .right{color:var(--green);font-weight:900}
 .qtext.small{font-size:clamp(19px,4.6vw,25px)}
 .opts.long{grid-template-columns:1fr}
 .opts.long .opt{font-size:17px;min-height:58px}
@@ -373,7 +391,7 @@ function defaultData() {
   return {
     units: DEFAULT_UNITS, defaultsVersion: DEFAULTS_VERSION, knownDefaults: DEFAULT_IDS, deletedDefaults: [],
     xp: 0, bestStreak: 0, dayStreak: 0, lastDay: null, todayXp: 0, todayDate: null,
-    stats: {}, exStats: {}, history: {},
+    stats: {}, exStats: {}, history: {}, tests: [],
     settings: { rate: 0.85, voiceURI: '', sounds: true, dailyGoal: 50 },
     prefs: { mode: 'mc', dir: 'de-en', size: 0, selected: ['unit-1'], tab: 'vok', subject: 'en' },
   };
@@ -655,6 +673,16 @@ function App() {
     setScreen('lesson');
     window.scrollTo(0, 0);
   }
+  function startTest() {
+    const { items, parts } = buildProbetest();
+    if (!items.length) return;
+    setLesson({ id: Date.now(), kind: 'ex', items, test: parts });
+    setScreen('lesson');
+    window.scrollTo(0, 0);
+  }
+  function saveTest({ score, total, parts }) {
+    setData(d => ({ ...d, tests: [...(d.tests || []), { date: dayStr(), score, total, parts }].slice(-50) }));
+  }
   const exStats = data.exStats || {};
   const subject = SUBJ[data.prefs.subject] ? data.prefs.subject : 'en';
   const hardEx = EX_ITEMS.filter(it => { const s = exStats[it.key]; return it.subject === subject && s && s.w > 0 && (s.last === false || s.w >= s.c); });
@@ -671,7 +699,7 @@ function App() {
           setPrefs={setPrefs}
           onStart={() => startLesson(selectedWords)}
           onHard={() => startLesson(hardWords, { size: 0 })}
-          hardEx={hardEx} onStartEx={startEx}
+          hardEx={hardEx} onStartEx={startEx} onStartTest={startTest}
           onParent={() => setShowParent(true)}
           onStats={() => setShowStats(true)}
           onViewWords={u => setWordView(u)}
@@ -679,9 +707,14 @@ function App() {
       )}
       {screen === 'lesson' && lesson && lesson.kind === 'ex' && (
         <ExLesson
-          key={lesson.id} items={lesson.items} settings={data.settings} onResult={handleResult}
+          key={lesson.id} items={lesson.items} test={lesson.test} settings={data.settings} onResult={handleResult}
           onExit={() => { setScreen('home'); setLesson(null); }}
-          onRestart={(items) => { setLesson({ ...lesson, id: Date.now(), items: shuffle(items || lesson.items) }); window.scrollTo(0, 0); }}
+          onRestart={(items) => {
+            // nach dem Probetest: Fehler als normale Übung (mit Rückmeldung und Fehler-Runde)
+            const its = (items || lesson.items).map(({ part, ...it }) => it);
+            setLesson({ ...lesson, id: Date.now(), test: null, items: shuffle(its) }); window.scrollTo(0, 0);
+          }}
+          onNewTest={startTest} onTestDone={saveTest}
         />
       )}
       {screen === 'lesson' && lesson && lesson.kind !== 'ex' && (
@@ -703,7 +736,7 @@ function App() {
 /* ============================================================
    Startseite
    ============================================================ */
-function Home({ data, subject, todayXp, dayStreak, selectedWords, hardWords, setPrefs, onStart, onHard, onParent, onStats, onViewWords, hardEx, onStartEx }) {
+function Home({ data, subject, todayXp, dayStreak, selectedWords, hardWords, setPrefs, onStart, onHard, onParent, onStats, onViewWords, hardEx, onStartEx, onStartTest }) {
   const { prefs, settings } = data;
   const level = Math.floor(data.xp / XP_PER_LEVEL) + 1;
   const goalPct = Math.min(100, Math.round(todayXp / settings.dailyGoal * 100));
@@ -769,7 +802,7 @@ function Home({ data, subject, todayXp, dayStreak, selectedWords, hardWords, set
       )}
 
       {subject !== 'en' || (prefs.tab === 'ex' && topicsOf('en').length > 0) ? (
-        <ExHome data={data} subject={subject} hardEx={hardEx} onStartEx={onStartEx} />
+        <ExHome data={data} subject={subject} hardEx={hardEx} onStartEx={onStartEx} onStartTest={onStartTest} />
       ) : (<>
       <h2 className="sec">1 · Welche Vokabeln?</h2>
       <div className="units">
@@ -847,9 +880,30 @@ const SUBJECTS = [
 const SUBJ = Object.fromEntries(SUBJECTS.map(s => [s.id, s]));
 const EX_TOPICS = SUBJECTS.flatMap(s => (s.src || []).map(t => ({
   ...t, subject: s.id,
-  items: (t.items || []).map(it => ({ ...it, key: t.id + '|' + hashStr(JSON.stringify(it)), topicId: t.id, subject: s.id })),
+  items: (t.items || []).map(it => ({
+    ...it, key: t.id + '|' + hashStr(JSON.stringify(it)), topicId: t.id, subject: s.id,
+    bank: it.bank || t.bank || null,                          // Wortliste (Word Bank)
+    answer: it.answer != null ? it.answer : it.scramble,      // Buchstabensalat: Lösung = Wort
+  })),
 })));
 const EX_ITEMS = EX_TOPICS.flatMap(t => t.items);
+const PROBETEST = window.PROBETEST && (window.PROBETEST.parts || []).length ? window.PROBETEST : null;
+
+// Probetest zusammenstellen: pro Teil zufällige Aufgaben, möglichst mit verschiedenen Lösungen
+function buildProbetest() {
+  const parts = [], items = [];
+  if (!PROBETEST) return { items, parts };
+  PROBETEST.parts.forEach(p => {
+    const t = EX_TOPICS.find(x => x.id === p.topic);
+    if (!t) return;
+    const seen = new Set(), first = [], rest = [];
+    shuffle(t.items).forEach(it => { const a = normEx([].concat(it.answer)[0]); (seen.has(a) ? rest : first).push(it); seen.add(a); });
+    const pick = first.concat(rest).slice(0, p.count);
+    pick.forEach(it => items.push({ ...it, part: parts.length }));
+    parts.push({ title: p.title, n: pick.length });
+  });
+  return { items, parts };
+}
 const topicsOf = subj => EX_TOPICS.filter(t => t.subject === subj);
 // Sprache der Sprachausgabe je Fach (Biologie: keine automatische Ansage)
 const exLang = it => it.subject === 'de' ? 'de' : 'en';
@@ -891,7 +945,18 @@ function exSolution(it) {
   if (it.type === 'match') return it.pairs.map(p => p[0] + ' ' + p[1]).join(' ');
   return '';
 }
+// Kurze Beschreibung der Frage (für die Probetest-Auswertung)
+function exQuestion(it) {
+  if (it.scene) return '📦 Wo ist der Ball?';
+  if (it.scramble) return '🔤 Buchstabensalat';
+  if (it.spell) return '🎧 Buchstabiert';
+  if (it.type === 'choice') return it.text || ('🎧 ' + it.options.join(' / '));
+  if (it.pic && !it.prompt) return it.pic;
+  return it.prompt || '';
+}
 function exShort(it) {
+  if (it.scene) return '📦 ' + it.answer;
+  if (it.scramble) return '🔤 ' + it.scramble;
   if (it.type === 'dialog') return '💬 Dialog: „' + it.lines[0][1] + ' …“';
   if (it.type === 'match') return '🔗 Satzhälften: „' + it.pairs[0][0] + ' …“';
   if (it.type === 'write' && it.spell) return '🔤 ' + it.spell;
@@ -904,6 +969,8 @@ function exShort(it) {
 const spellOut = w => w.toUpperCase().replace(/[^A-Z]/g, '').split('').join(', ');
 function exLabel(it) {
   if (it.label) return it.label;
+  if (it.scene) return 'Wo ist der Ball? Schreib die richtige Präposition.';
+  if (it.scramble) return 'Die Buchstaben sind durcheinander! Welches Zimmer ist das?';
   if (it.type === 'choice') return it.say ? 'Hör genau zu! Welches Wort hörst du?' : it.subject === 'en' ? 'Wähle die richtige Form' : 'Wähle die richtige Antwort';
   if (it.type === 'write') return it.spell ? 'Hör zu: Welches Wort wird buchstabiert?' : it.say ? 'Hör zu und schreib das Wort richtig' : hasGap(it.prompt) ? 'Ergänze die Lücke' : it.subject === 'en' ? 'Schreib auf Englisch' : 'Schreib die Antwort';
   if (it.type === 'order') return 'Bring die Wörter in die richtige Reihenfolge';
@@ -913,13 +980,30 @@ function exLabel(it) {
 }
 const exDone = (it, exStats) => (exStats[it.key] || {}).last === true;
 
-function ExHome({ data, subject, hardEx, onStartEx }) {
+function TopicCard({ t, exStats, go, keyGo }) {
+  const done = t.items.filter(it => exDone(it, exStats)).length;
+  return (
+    <div role="button" tabIndex={0} className="unit go" onClick={() => go(t.items)} onKeyDown={keyGo(() => go(t.items))}>
+      <div className="em">{t.icon}</div>
+      {t.unit && <div className="tag">{t.unit}</div>}
+      <div className="nm">{t.name}</div>
+      <div className="meta">{t.desc}<br />{t.items.length} Aufgaben · {done} geschafft ✓</div>
+      <div className="bar thin"><i style={{ width: (t.items.length ? done / t.items.length * 100 : 0) + '%' }} /></div>
+    </div>
+  );
+}
+
+function ExHome({ data, subject, hardEx, onStartEx, onStartTest }) {
   const exStats = data.exStats || {};
   const topics = topicsOf(subject);
   const items = topics.flatMap(t => t.items);
   const doneAll = items.filter(it => exDone(it, exStats)).length;
   const go = (items, size) => onStartEx(items, size);
   const keyGo = f => e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); f(); } };
+  // Themen, die zum Probetest gehören, bekommen einen eigenen Abschnitt
+  const testIds = new Set(subject === 'en' && PROBETEST ? PROBETEST.parts.map(p => p.topic) : []);
+  const testTopics = topics.filter(t => testIds.has(t.id));
+  const lastTest = (data.tests || []).slice(-1)[0];
   if (!topics.length) {
     return (
       <div className="card" style={{ textAlign: 'center', padding: 28, marginTop: 14 }}>
@@ -939,23 +1023,81 @@ function ExHome({ data, subject, hardEx, onStartEx }) {
             <div className="meta">15 Aufgaben aus allen Themen · {doneAll} von {items.length} geschafft ✓</div>
           </div>
         )}
-        {topics.map(t => {
-          const done = t.items.filter(it => exDone(it, exStats)).length;
-          return (
-            <div key={t.id} role="button" tabIndex={0} className="unit go" onClick={() => go(t.items)} onKeyDown={keyGo(() => go(t.items))}>
-              <div className="em">{t.icon}</div>
-              {t.unit && <div className="tag">{t.unit}</div>}
-              <div className="nm">{t.name}</div>
-              <div className="meta">{t.desc}<br />{t.items.length} Aufgaben · {done} geschafft ✓</div>
-              <div className="bar thin"><i style={{ width: (t.items.length ? done / t.items.length * 100 : 0) + '%' }} /></div>
-            </div>
-          );
-        })}
+        {topics.filter(t => !testIds.has(t.id)).map(t => <TopicCard key={t.id} t={t} exStats={exStats} go={go} keyGo={keyGo} />)}
       </div>
+      {testTopics.length > 0 && (
+        <>
+          <h2 className="sec">📝 Test-Training · wie der Vocabulary Test</h2>
+          <div className="units">
+            <div role="button" tabIndex={0} className="unit test go" onClick={onStartTest} onKeyDown={keyGo(onStartTest)}>
+              <div className="nm">📝 Probetest</div>
+              <div className="meta">
+                {PROBETEST.parts.reduce((n, p) => n + p.count, 0)} Aufgaben in {PROBETEST.parts.length} Teilen wie in der Schule – ohne Tipps, Punkte am Ende.
+                {lastTest ? <><br />Letzter Probetest ({fmtDay(lastTest.date)}): <b>{lastTest.score} / {lastTest.total} Punkte</b></> : null}
+              </div>
+            </div>
+            {testTopics.map(t => <TopicCard key={t.id} t={t} exStats={exStats} go={go} keyGo={keyGo} />)}
+          </div>
+        </>
+      )}
       {hardEx.length > 0 && (
         <button className="btn ghost start" onClick={() => go(hardEx)}>💪 Knifflige Aufgaben üben ({hardEx.length})</button>
       )}
     </>
+  );
+}
+
+// Bild "Wo ist der Ball?": Kiste oder Tisch und ein roter Ball
+function BallScene({ prep, obj, dx = 0 }) {
+  const G = 128; // Boden
+  const Box = ({ x, w = 64, h = 52, open }) => (
+    <g>
+      <rect x={x} y={G - h} width={w} height={h} rx="3" fill="#d89a4e" stroke="#9c6a2c" strokeWidth="2.5" />
+      <line x1={x} y1={G - h + 12} x2={x + w} y2={G - h + 12} stroke="#9c6a2c" strokeWidth="2" />
+      {open && <><line x1={x} y1={G - h} x2={x - 14} y2={G - h - 16} stroke="#9c6a2c" strokeWidth="3" strokeLinecap="round" />
+        <line x1={x + w} y1={G - h} x2={x + w + 14} y2={G - h - 16} stroke="#9c6a2c" strokeWidth="3" strokeLinecap="round" /></>}
+    </g>
+  );
+  const Table = ({ x, w = 110 }) => (
+    <g fill="#8d5a2b">
+      <rect x={x} y={G - 62} width={w} height={9} rx="2" />
+      <rect x={x + 6} y={G - 54} width={7} height={54} />
+      <rect x={x + w - 13} y={G - 54} width={7} height={54} />
+    </g>
+  );
+  const Ball = ({ cx, cy, r = 15 }) => (
+    <g><circle cx={cx} cy={cy} r={r} fill="#e53935" stroke="#a61c1c" strokeWidth="1.5" />
+      <circle cx={cx - r * 0.35} cy={cy - r * 0.35} r={r * 0.28} fill="#ffffffaa" /></g>
+  );
+  const box = obj !== 'table';
+  let back = null, front = null, ball = null; // back = hinter dem Objekt (wird zuerst gezeichnet)
+  const cx = 110 + dx;
+  // behind: Ball schaut seitlich halb hinter der Kiste hervor (dx < 0 = linke Seite)
+  if (prep === 'behind') { back = <Ball cx={dx < 0 ? 80 : 140} cy={G - 24} />; front = box ? <Box x={78} /> : <Table x={55} />; }
+  else if (prep === 'in front of') { front = box ? <Box x={78} /> : <Table x={55} />; ball = <Ball cx={cx} cy={G - 6} r={17} />; }
+  else if (prep === 'on') { front = box ? <Box x={78} /> : <Table x={55} />; ball = <Ball cx={cx} cy={box ? G - 67 : G - 77} />; }
+  else if (prep === 'under') { front = <Table x={55} />; ball = <Ball cx={cx} cy={G - 15} />; }
+  else if (prep === 'in') { back = <Ball cx={cx} cy={G - 50} />; front = <Box x={78} open />; }
+  else if (prep === 'next to') { front = box ? <Box x={60} /> : <Table x={30} w={100} />; ball = <Ball cx={box ? 160 + dx : 165 + dx} cy={G - 15} />; }
+  else if (prep === 'between') {
+    front = box ? <><Box x={26} w={54} h={46} /><Box x={140} w={54} h={46} /></>
+      : <><Table x={8} w={80} /><Table x={132} w={80} /></>;
+    ball = <Ball cx={110} cy={G - 15} />;
+  }
+  return (
+    <svg className="scene" viewBox="0 0 220 150" role="img" aria-label="Bild: Wo ist der Ball?">
+      <rect x="1" y="1" width="218" height="148" rx="14" fill="#f4f1ea" />
+      <line x1="12" y1={G} x2="208" y2={G} stroke="#b9b2a3" strokeWidth="2" />
+      {back}{front}{ball}
+    </svg>
+  );
+}
+
+function WordBank({ words }) {
+  return (
+    <div className="bank"><span className="bt">Word Bank</span>
+      {words.map(w => <span key={w} className="bw">{w}</span>)}
+    </div>
   );
 }
 
@@ -970,6 +1112,7 @@ function makeExQ(it) {
   const q = { it, hints: 0 };
   const mix = arr => { let s = shuffle(arr); for (let i = 0; i < 10 && arr.length > 1 && s.every((x, j) => x === arr[j]); i++) s = shuffle(arr); return s; };
   if (it.type === 'choice') q.opts = it.say ? it.options.slice() : shuffle(it.options);
+  if (it.scramble) { const ls = it.scramble.replace(/\s/g, '').split(''); q.letters = mix(ls); }
   if (it.type === 'order') { q.words = it.answer.split(/\s+/); q.tiles = mix(q.words.map((_, i) => i)); }
   if (it.type === 'dialog') q.lines = mix(it.lines.map((_, i) => i));
   if (it.type === 'match') { q.left = shuffle(it.pairs.map((_, i) => i)); q.right = mix(it.pairs.map((_, i) => i)); }
@@ -989,7 +1132,7 @@ function ChoiceQ({ q, phase, picked, onSubmit }) {
   );
 }
 
-function WriteQ({ q, phase, fb, onSubmit, onHint }) {
+function WriteQ({ q, phase, fb, test, onSubmit, onHint }) {
   const it = q.it;
   const [input, setInput] = useState('');
   const ref = useRef(null);
@@ -1017,12 +1160,12 @@ function WriteQ({ q, phase, fb, onSubmit, onHint }) {
       />
       {phase === 'question' && (
         <>
-          <div className="row2">
-            <button className="hintbtn" onClick={hint} onMouseDown={e => e.preventDefault()}>💡 Tipp</button>
-            <button className="btn" disabled={!input.trim()} onClick={submit} onMouseDown={e => e.preventDefault()}>Prüfen</button>
+          <div className={test ? 'mt' : 'row2'}>
+            {!test && <button className="hintbtn" onClick={hint} onMouseDown={e => e.preventDefault()}>💡 Tipp</button>}
+            <button className="btn" disabled={!input.trim()} onClick={submit} onMouseDown={e => e.preventDefault()}>{test ? 'Weiter →' : 'Prüfen'}</button>
           </div>
           <div className="hintnote">
-            {q.hints > 0 ? `${q.hints} Tipp${q.hints > 1 ? 's' : ''} benutzt (−${q.hints * 2} XP)` : apos ? 'Achtung: Der Apostroph ( \' ) zählt!' : exStrict(it) ? 'Achtung: Groß-/Kleinschreibung zählt!' : 'Groß-/Kleinschreibung ist egal.'}
+            {test ? 'Probetest: keine Tipps – erst am Ende siehst du deine Punkte.' : q.hints > 0 ? `${q.hints} Tipp${q.hints > 1 ? 's' : ''} benutzt (−${q.hints * 2} XP)` : apos ? 'Achtung: Der Apostroph ( \' ) zählt!' : exStrict(it) ? 'Achtung: Groß-/Kleinschreibung zählt!' : 'Groß-/Kleinschreibung ist egal.'}
           </div>
         </>
       )}
@@ -1104,12 +1247,12 @@ function MatchQ({ q, phase, onSubmit }) {
   );
 }
 
-function ExLesson({ items, settings, onResult, onExit, onRestart }) {
+function ExLesson({ items, test, settings, onResult, onExit, onRestart, onNewTest, onTestDone }) {
   const total = items.length;
   const [g, setG] = useState(() => {
     const [first, ...rest] = items;
     return { queue: rest, wrong: [], done: {}, round: 1, phase: 'question', q: makeExQ(first), qn: 0, fb: null,
-      streak: 0, best: 0, xp: 0, first: {}, problems: {} };
+      streak: 0, best: 0, xp: 0, first: {}, problems: {}, results: [] };
   });
   const [streakPop, setStreakPop] = useState(0);
   const fbRef = useRef(null);
@@ -1130,7 +1273,28 @@ function ExLesson({ items, settings, onResult, onExit, onRestart }) {
     return () => clearTimeout(t);
   }, [g.qn, g.phase]);
 
+  // Probetest: keine Rückmeldung, keine Tipps, keine Fehler-Runde – Auswertung erst am Ende
+  function submitTest(res) {
+    if (g.phase !== 'question') return;
+    const xp = res.ok ? (it.type === 'choice' ? 5 : 10) : 0;
+    onResult({ key: it.key, ok: res.ok, xp, mode: 'ex', src: 'ex', subject: it.subject, streak: 0, dt: Date.now() - qStart.current });
+    const results = [...g.results, { it, ok: res.ok, given: res.given }];
+    const done = { ...g.done, [it.key + '#' + g.qn]: true };
+    if (g.queue.length) {
+      const [w, ...rest] = g.queue;
+      setG({ ...g, results, done, xp: g.xp + xp, queue: rest, q: makeExQ(w), qn: g.qn + 1 });
+      return;
+    }
+    onResult({ key: null, ok: true, xp: 10, mode: 'ex', src: 'ex', subject: it.subject, streak: 0, lessonDone: true });
+    blip('win', settings);
+    const score = results.filter(r => r.ok).length;
+    const parts = test.map((p, i) => ({ title: p.title, n: p.n, ok: results.filter(r => r.it.part === i && r.ok).length }));
+    onTestDone && onTestDone({ score, total: results.length, parts });
+    setG({ ...g, results, done, xp: g.xp + xp + 10, phase: 'end' });
+  }
+
   function submit(res) {
+    if (test) return submitTest(res);
     if (g.phase !== 'question') return;
     const key = it.key;
     const hints = res.hints || 0;
@@ -1214,6 +1378,49 @@ function ExLesson({ items, settings, onResult, onExit, onRestart }) {
     );
   }
 
+  if (g.phase === 'end' && test) {
+    const score = g.results.filter(r => r.ok).length, n = g.results.length;
+    const pctT = n ? Math.round(score / n * 100) : 0;
+    const errs = g.results.filter(r => !r.ok);
+    const msg = pctT >= 90 ? 'Ausgezeichnet! Du bist bereit für den Test! 🤩' : pctT >= 75 ? 'Sehr gut! Nur noch ein paar Kleinigkeiten.' : pctT >= 50 ? 'Gut! Übe die Fehler nochmal – dann klappt es.' : 'Dranbleiben! Übe die Fehler und mach den Probetest nochmal.';
+    return (
+      <div className="wrap center" style={{ paddingTop: '4vh' }}>
+        {pctT >= 75 && <Confetti />}
+        <div className="big-em">📝</div>
+        <h1>Probetest fertig!</h1>
+        <div className="score">{score}<small> / {n} Punkte</small></div>
+        <p>{pctT} % richtig · {msg}</p>
+        <div className="card" style={{ marginBottom: 14, textAlign: 'left' }}>
+          <h3>Punkte pro Teil</h3>
+          {test.map((p, i) => {
+            const ok = g.results.filter(r => r.it.part === i && r.ok).length;
+            return (
+              <div className="setrow" key={i}>
+                <div className="sn">{i + 1} · {p.title}</div>
+                <div className="bar thin"><i style={{ width: (p.n ? ok / p.n * 100 : 0) + '%' }} /></div>
+                <div className="sv">{ok} / {p.n}</div>
+              </div>
+            );
+          })}
+        </div>
+        {errs.length > 0 && (
+          <div className="card" style={{ marginBottom: 18 }}>
+            <h3 style={{ textAlign: 'left' }}>Das war noch falsch ({errs.length}):</h3>
+            {errs.map((r, i) => (
+              <div className="terr" key={i}>
+                <div className="q">{r.it.part + 1}. {exQuestion(r.it)}</div>
+                {r.given && <span className="given">{r.given}</span>}<span className="right">{exAnswers(r.it)[0]}</span>
+              </div>
+            ))}
+          </div>
+        )}
+        {errs.length > 0 && <button className="btn yellow" onClick={() => onRestart(errs.map(r => r.it))}>💪 Fehler nachüben</button>}
+        <button className="btn mt" onClick={onNewTest}>📝 Neuer Probetest</button>
+        <button className="btn ghost mt" onClick={onExit}>Fertig</button>
+      </div>
+    );
+  }
+
   if (g.phase === 'end') {
     const firstOk = Object.values(g.first).filter(Boolean).length;
     const acc = Math.round(firstOk / total * 100);
@@ -1251,16 +1458,20 @@ function ExLesson({ items, settings, onResult, onExit, onRestart }) {
   return (
     <div className="wrap">
       <div className="lbar">
-        <button className="close" aria-label="Übung beenden" onClick={() => { if (doneCount === 0 || confirm('Übung wirklich beenden? Deine XP bleiben gespeichert.')) onExit(); }}><IconX /></button>
+        <button className="close" aria-label="Übung beenden" onClick={() => { if (doneCount === 0 || confirm(test ? 'Probetest wirklich abbrechen? Es gibt dann keine Auswertung.' : 'Übung wirklich beenden? Deine XP bleiben gespeichert.')) onExit(); }}><IconX /></button>
         <div className="bar"><i style={{ width: pct + '%' }} /></div>
-        <div key={streakPop} className={'streak' + (g.streak ? ' pop' : ' cold')}>🔥 {g.streak}</div>
+        {test ? <div className="streak cold">{g.results.length + 1}/{total}</div>
+          : <div key={streakPop} className={'streak' + (g.streak ? ' pop' : ' cold')}>🔥 {g.streak}</div>}
       </div>
 
+      {test && <div className="tpill">📝 Probetest · Teil {it.part + 1}: {test[it.part].title}</div>}
       {g.round > 1 && <div className="pill">🔁 Fehler-Runde {g.round - 1}</div>}
 
       <div className="card qcard">
         <div className="qlabel">{exLabel(it)}</div>
         {it.pic && <div className="qpic">{it.pic}</div>}
+        {it.scene && <BallScene {...it.scene} />}
+        {it.scramble && <div className="letters">{q.letters.map((c, i) => <span key={i}>{c}</span>)}{/\s/.test(it.scramble) && <small>(2 Wörter)</small>}</div>}
         {it.type === 'choice' && it.text && <div className={'qtext' + (it.text.length > 45 ? ' small' : '')}><GapText text={it.text} fill={gapFill} state="ok" /></div>}
         {it.type === 'write' && it.prompt && (
           hasGap(it.prompt)
@@ -1268,10 +1479,11 @@ function ExLesson({ items, settings, onResult, onExit, onRestart }) {
             : <div className={'qtext' + (it.prompt.length > 45 ? ' small' : '')}>{it.prompt}</div>
         )}
         {audio && <button className="listen" onClick={playAudio}><IconSpeaker /> {it.spell ? 'Nochmal buchstabieren' : 'Nochmal anhören'}</button>}
+        {it.bank && <WordBank words={it.bank} />}
       </div>
 
       {it.type === 'choice' && <ChoiceQ key={qKey} q={q} phase={g.phase} picked={fb && fb.given} onSubmit={submit} />}
-      {it.type === 'write' && <WriteQ key={qKey} q={q} phase={g.phase} fb={fb} onSubmit={submit} onHint={() => setG(s => ({ ...s, q: { ...s.q, hints: s.q.hints + 1 } }))} />}
+      {it.type === 'write' && <WriteQ key={qKey} q={q} phase={g.phase} fb={fb} test={!!test} onSubmit={submit} onHint={() => setG(s => ({ ...s, q: { ...s.q, hints: s.q.hints + 1 } }))} />}
       {it.type === 'order' && <OrderQ key={qKey} q={q} phase={g.phase} fb={fb} onSubmit={submit} />}
       {it.type === 'dialog' && <DialogQ key={qKey} q={q} phase={g.phase} fb={fb} onSubmit={submit} />}
       {it.type === 'match' && <MatchQ key={qKey} q={q} phase={g.phase} onSubmit={submit} />}
@@ -1849,6 +2061,19 @@ function Stats({ data, allWords, onClose }) {
           </>
         )}
 
+        {(subj === 'all' || (subj === 'en' && part !== 'vok')) && (data.tests || []).length > 0 && (
+          <div className="card">
+            <h3>📝 Probetests <small className="muted">· {(data.tests || []).length} gemacht</small></h3>
+            {(data.tests || []).slice(-8).reverse().map((t, i) => (
+              <div className="setrow" key={i}>
+                <div className="sn">{fmtDay(t.date, true)}</div>
+                <div className="bar thin"><i style={{ width: (t.total ? t.score / t.total * 100 : 0) + '%' }} /></div>
+                <div className="sv">{t.score}/{t.total}<small> · {t.total ? Math.round(t.score / t.total * 100) : 0} %</small></div>
+              </div>
+            ))}
+          </div>
+        )}
+
         {showEx && (
           <div className="card">
             <h3>Fortschritt Übungen <small className="muted">· {exDoneN} von {items.length} Aufgaben geschafft</small></h3>
@@ -2114,7 +2339,7 @@ function ParentMenu({ data, setData, onClose, notify }) {
               <input ref={fileRef} type="file" accept=".json,application/json" style={{ display: 'none' }} onChange={e => { if (e.target.files[0]) importBackup(e.target.files[0]); e.target.value = ''; }} />
               <button className="btn red small mt" onClick={() => {
                 if (confirm('XP, Serien, Lern-Statistik und Übungs-Fortschritt wirklich auf 0 setzen? Die Vokabel-Sets bleiben erhalten.'))
-                  setData(d => ({ ...d, xp: 0, bestStreak: 0, dayStreak: 0, lastDay: null, todayXp: 0, todayDate: null, stats: {}, exStats: {}, history: {} }));
+                  setData(d => ({ ...d, xp: 0, bestStreak: 0, dayStreak: 0, lastDay: null, todayXp: 0, todayDate: null, stats: {}, exStats: {}, history: {}, tests: [] }));
               }}>Fortschritt zurücksetzen</button>
             </div>
           </>

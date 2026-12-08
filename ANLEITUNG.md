@@ -75,6 +75,12 @@ XP aus Übungen und Vokabeln zählen **gemeinsam** für Tagesziel, Serie und Lev
 
 Die Übungen stehen in `uebungen.js` (Aufbau ist oben in der Datei beschrieben). Neue Übungen: Screenshots aus dem Arbeitsbuch an Claude schicken.
 
+### 📝 Test-Training & Probetest
+Unter Englisch → ✏️ Übungen gibt es den Abschnitt **Test-Training** – aufgebaut wie der „English Vocabulary Test“ aus der Schule:
+Wo ist der Ball? (Bilder + Word Bank) · Deutsch → Englisch · Welcher Raum ist das? · Buchstabensalat · Wie fühlen sie sich? (Gesichter) · Lückentext mit Wortliste · Das richtige Wort ankreuzen. Die Sätze sind neu, die Wörter dieselben wie im Test.
+
+Der **📝 Probetest** stellt jedes Mal neu 53 Aufgaben in 7 Teilen zusammen (so viele wie im echten Test). Wie in der Schule gibt es **keine Tipps und keine Rückmeldung** zwischendurch – erst am Ende: Punkte gesamt, Punkte pro Teil und alle Fehler mit der richtigen Lösung. Mit „💪 Fehler nachüben" kommen genau diese Aufgaben als normale Übung. Die Ergebnisse stehen auch in der Statistik.
+
 ## Kein Ton?
 Ist das iPhone/iPad **stumm geschaltet** (Schalter an der Seite bzw. Aktionstaste/Kontrollzentrum), bleiben Ansagen, Buchstabieren und Effekt-Töne still – **lauter drehen hilft dann nicht**. Stummschaltung aufheben, dann funktioniert es.
 
